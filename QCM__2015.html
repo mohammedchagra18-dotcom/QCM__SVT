@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM CAPES SVT 2024 — Épreuve de Biologie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f6f8;
+            --surface: #ffffff;
+            --surface-alt: #f8f9fb;
+            --border: #e2e5ea;
+            --border-light: #eef0f4;
+            --text: #1a1d22;
+            --text-secondary: #5a5f6b;
+            --text-muted: #8b909e;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff5ff;
+            --primary-bg: #f0f4ff;
+            --success: #059669;
+            --success-light: #ecfdf5;
+            --success-border: #a7f3d0;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --warning: #d97706;
+            --warning-light: #fffbeb;
+            --warning-border: #fde68a;
+            --info: #7c3aed;
+            --info-light: #f5f3ff;
+            --info-border: #c4b5fd;
+            --radius: 10px;
+            --radius-sm: 6px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, .04);
+            --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 1px 2px rgba(0, 0, 0, .04);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, .05), 0 2px 4px rgba(0, 0, 0, .04);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, .08);
+            --transition: 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-header {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .header-info {
+            min-width: 0;
+        }
+        .header-badge {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1px;
+        }
+        .header-title {
+            font-family: 'Merriweather', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.3;
+        }
+        .header-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .header-author {
+            text-align: right;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+        .header-author strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .mode-bar {
+            background: var(--surface-alt);
+            border-bottom: 1px solid var(--border-light);
+            padding: 8px 28px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .mode-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+        .mode-btn {
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border);
+            background: #fff;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            white-space: nowrap;
+        }
+        .mode-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .mode-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .exam-bar {
+            display: none;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 28px;
+            background: #fff;
+            border-bottom: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+        .exam-bar.show {
+            display: flex;
+        }
+        .timer {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .timer.warning {
+            color: var(--warning);
+            animation: pulse 1s infinite;
+        }
+        .timer.danger {
+            color: var(--danger);
+            animation: pulse 0.5s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .timer-icon {
+            font-size: 1.1rem;
+        }
+        .progress-mini {
+            flex: 1;
+            min-width: 120px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .progress-bar-wrap {
+            background: var(--border-light);
+            border-radius: 20px;
+            height: 6px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+        .btn-submit-exam {
+            padding: 8px 22px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background var(--transition);
+            white-space: nowrap;
+        }
+        .btn-submit-exam:hover {
+            background: var(--primary-dark);
+        }
+        .btn-submit-exam:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .main-container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+        .question-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-light);
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: box-shadow var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+        .question-card:hover {
+            box-shadow: var(--shadow);
+        }
+        .question-card.answered-correct {
+            border-left: 3px solid var(--success);
+        }
+        .question-card.answered-wrong {
+            border-left: 3px solid var(--danger);
+        }
+        .q-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px 20px;
+        }
+        .q-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-bg);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all var(--transition);
+        }
+        .q-num.correct {
+            background: var(--success-light);
+            color: var(--success);
+        }
+        .q-num.wrong {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+        .q-text {
+            font-weight: 500;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            padding-top: 6px;
+        }
+        .q-text .multi-badge {
+            font-size: 0.7rem;
+            color: var(--primary);
+            font-weight: 600;
+            background: var(--primary-light);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+        .q-options {
+            padding: 0 20px 16px 68px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .q-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border-light);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 0.88rem;
+            user-select: none;
+            background: #fff;
+        }
+        .q-option:hover {
+            border-color: #c4c9d4;
+            background: var(--surface-alt);
+        }
+        .q-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            font-weight: 500;
+        }
+        .q-option.correct-show {
+            border-color: var(--success) !important;
+            background: var(--success-light) !important;
+            color: #065f46 !important;
+            font-weight: 600;
+        }
+        .q-option.wrong-show {
+            border-color: var(--danger) !important;
+            background: var(--danger-light) !important;
+            color: #991b1b !important;
+        }
+        .q-option.locked {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            transition: all var(--transition);
+        }
+        .q-option.selected .option-letter {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .q-option.correct-show .option-letter {
+            background: var(--success);
+            color: #fff;
+            border-color: var(--success);
+        }
+        .q-option.wrong-show .option-letter {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+
+        /* Feedback enrichi */
+        .q-feedback {
+            margin: 0 20px 16px 68px;
+            padding: 0;
+            display: none;
+        }
+        .q-feedback.show {
+            display: block;
+        }
+        .feedback-content {
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+        .feedback-header {
+            padding: 12px 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .feedback-header.correct {
+            background: var(--success-light);
+            color: #065f46;
+            border-bottom: 1px solid var(--success-border);
+        }
+        .feedback-header.wrong {
+            background: var(--warning-light);
+            color: #7c2d12;
+            border-bottom: 1px solid var(--warning-border);
+        }
+        .feedback-body {
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            background: #fff;
+        }
+        .feedback-body .section-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            margin-top: 10px;
+        }
+        .feedback-body .section-label:first-child {
+            margin-top: 0;
+        }
+        .label-course {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .label-tip {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .label-wrong {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .feedback-body ul {
+            padding-left: 18px;
+            margin: 4px 0 8px;
+        }
+        .feedback-body ul li {
+            margin-bottom: 3px;
+        }
+        .feedback-body .highlight {
+            background: #fef3c7;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .btn-verify {
+            margin: 0 20px 16px 68px;
+            padding: 9px 20px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background var(--transition);
+            display: inline-block;
+        }
+        .btn-verify:hover {
+            background: var(--primary-dark);
+        }
+        .btn-verify:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .score-panel {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            text-align: center;
+            margin: 24px 0;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+            display: none;
+        }
+        .score-panel.show {
+            display: block;
+        }
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .score-circle.great {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+        .score-circle.good {
+            background: linear-gradient(135deg, #2563eb, #6366f1);
+        }
+        .score-circle.average {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+        }
+        .score-circle.low {
+            background: linear-gradient(135deg, #dc2626, #f87171);
+        }
+        .score-msg {
+            font-family: 'Merriweather', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .score-detail {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .app-footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            border-top: 1px solid var(--border-light);
+            background: #fff;
+        }
+        .app-footer strong {
+            color: var(--text);
+        }
+
+        @media (max-width: 640px) {
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px 16px;
+            }
+            .header-author {
+                text-align: left;
+            }
+            .mode-bar {
+                padding: 8px 16px;
+                gap: 4px;
+            }
+            .mode-btn {
+                padding: 6px 14px;
+                font-size: 0.76rem;
+            }
+            .exam-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                padding: 10px 16px;
+            }
+            .q-options {
+                padding-left: 20px;
+            }
+            .q-feedback {
+                margin-left: 20px;
+            }
+            .btn-verify {
+                margin-left: 20px;
+            }
+            .main-container {
+                padding: 12px 8px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-top">
+            <div class="header-brand">
+                <div class="header-icon">🧬</div>
+                <div class="header-info">
+                    <div class="header-badge">QCM Interactif • CAPES SVT</div>
+                    <div class="header-title">Épreuve de Biologie — 50 Questions</div>
+                    <div class="header-subtitle">Biologie moléculaire • Physiologie • Immunologie • Génétique • Géologie</div>
+                </div>
+            </div>
+            <div class="header-author">
+                <strong>Ingénieur Mohamed CHAGRAOUI</strong><br>
+                Candidat CAPES SVT 2026<br>
+                Programme tunisien
+            </div>
+        </div>
+        <div class="mode-bar">
+            <span class="mode-label">Mode</span>
+            <button class="mode-btn active" id="btn-training" onclick="switchToTraining()">📝 Entraînement</button>
+            <button class="mode-btn" id="btn-exam" onclick="switchToExam()">⏱️ Examen (50Q / 60min)</button>
+        </div>
+        <div class="exam-bar" id="exam-bar">
+            <div class="timer" id="timer-display">
+                <span class="timer-icon">⏱️</span> <span id="timer-text">60:00</span>
+            </div>
+            <div class="progress-mini">
+                Questions répondues : <strong><span id="answered-count">0</span> / 50</strong>
+                <div class="progress-bar-wrap"><div class="progress-bar-fill" id="exam-progress-bar" style="width:0%"></div></div>
+            </div>
+            <button class="btn-submit-exam" onclick="submitExam()" id="btn-submit-exam">✅ Terminer l'examen</button>
+        </div>
+    </header>
+
+    <div class="main-container" id="questions-container"></div>
+
+    <div class="score-panel" id="score-panel">
+        <div class="score-circle" id="score-circle">—</div>
+        <div class="score-msg" id="score-msg"></div>
+        <div class="score-detail" id="score-detail"></div>
+    </div>
+
+    <footer class="app-footer">
+        <strong>Ingénieur Mohamed CHAGRAOUI</strong> • Candidat CAPES SVT 2026 • Tunisie<br>
+        Application QCM interactive — Entraînement & Examen
+    </footer>
+
+    <script>
+        // ═══════════ QUESTIONS AVEC FEEDBACKS ENRICHIS ═══════════
+        const questionsData = [
+            {
+                id: 1,
+                text: "L'anticodon est une séquence de trois nucléotides située au niveau de :",
+                options: ["A. l'ADN", "B. l'ARNm", "C. l'ARNt", "D. l'ARNr"],
+                correct: [2],
+                course: "L'<strong>anticodon</strong> est le triplet de nucléotides porté par l'<strong>ARN de transfert (ARNt)</strong>. Il est complémentaire du <strong>codon</strong> de l'ARNm lors de la traduction. Chaque ARNt porte un anticodon spécifique qui s'apparie au codon correspondant sur l'ARNm, permettant ainsi l'ajout du bon acide aminé à la chaîne polypeptidique.",
+                tip: "🧠 <strong>Astuce :</strong> Retiens <span class='highlight'>A-N-T-I-C-O-D-O-N → A-R-N-T</span>. Les deux mots contiennent un 'T' : l'anticodon est sur l'ARN<strong>t</strong>. Le <strong>codon</strong>, lui, est sur l'ARN<strong>m</strong> (messager). Pense aussi : l'ARNt <strong>t</strong>ransporte l'acide aminé, donc il porte l'anticodon pour vérifier la correspondance.",
+                whyWrong: [
+                    "A. L'ADN contient les gènes mais pas d'anticodons — il est transcrit en ARNm.",
+                    "B. L'ARNm porte les <strong>codons</strong>, pas les anticodons. Ne confonds pas codon et anticodon !",
+                    "D. L'ARNr (ribosomique) est un composant structural du ribosome, il ne porte ni codon ni anticodon."
+                ]
+            },
+            {
+                id: 2,
+                text: "La synthèse de l'ADN à partir de l'ARN viral nécessite :",
+                options: ["A. une ligase", "B. une ARN polymérase", "C. une transcriptase réverse", "D. une ADN polymérase"],
+                correct: [2],
+                course: "Les <strong>rétrovirus</strong> (comme le VIH) possèdent un génome à ARN. Pour s'intégrer dans l'ADN de la cellule hôte, ils utilisent la <strong>transcriptase réverse</strong> (ou rétrotranscriptase), une enzyme qui catalyse la synthèse d'ADN à partir d'une matrice ARN. C'est le <strong>flux inverse</strong> du dogme central (ADN → ARN → Protéine).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Transcriptase RÉVERSE = RÉVERSE le sens</span>. Normalement : ADN → ARN (transcription). La transcriptase réverse fait l'INVERSE : ARN → ADN. Pense à un film qui passe à l'envers 🔄. Le VIH est un rétrovirus : il a besoin de cette enzyme pour copier son ARN en ADN et l'intégrer dans nos cellules.",
+                whyWrong: [
+                    "A. La ligase soude les fragments d'Okazaki lors de la réplication, elle ne synthétise pas d'ADN à partir d'ARN.",
+                    "B. L'ARN polymérase fait la transcription (ADN → ARN), pas l'inverse.",
+                    "D. L'ADN polymérase réplique l'ADN (ADN → ADN), elle ne peut pas utiliser une matrice ARN."
+                ]
+            },
+            {
+                id: 3,
+                text: "La phase photochimique de la photosynthèse se déroule au niveau :",
+                options: ["A. des stomates", "B. du stroma", "C. des mitochondries", "D. des thylakoïdes"],
+                correct: [3],
+                course: "La photosynthèse comprend deux phases :<br>1. <strong>Phase photochimique</strong> (claire) : dans la membrane des <strong>thylakoïdes</strong> → capture de l'énergie lumineuse, photolyse de l'eau, production d'ATP et de NADPH.<br>2. <strong>Phase chimique</strong> (sombre, cycle de Calvin) : dans le <strong>stroma</strong> → fixation du CO₂ et synthèse de glucose.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Photo = lumière → Thylakoïdes</span> (les deux mots évoquent la clarté). Le stroma, lui, c'est pour la phase <strong>sombre</strong> (S comme Stroma et Sombre). Les stomates sont des ouvertures dans la feuille pour les échanges gazeux.",
+                whyWrong: [
+                    "A. Les stomates sont des orifices sur la feuille pour les échanges gazeux (CO₂, O₂, vapeur d'eau).",
+                    "B. Le stroma est le lieu de la phase chimique (cycle de Calvin), pas photochimique.",
+                    "C. Les mitochondries sont le siège de la respiration cellulaire, pas de la photosynthèse."
+                ]
+            },
+            {
+                id: 4,
+                text: "L'association nutritionnelle obligatoire à bénéfice réciproque entre deux espèces est :",
+                options: ["A. une prédation", "B. une symbiose", "C. un parasitisme", "D. un commensalisme"],
+                correct: [1],
+                course: "La <strong>symbiose</strong> est une association durable et <strong>obligatoire</strong> entre deux espèces, avec un <strong>bénéfice réciproque</strong>. Exemples : les nodosités des légumineuses (bactéries + plante), les lichens (algue + champignon), les mycorhizes (champignon + racines).",
+                tip: "🧠 <strong>Astuce :</strong> Pense à <span class='highlight'>SYMbiose = SYMbole 'mains serrées' 🤝</span>. Les deux partenaires ne peuvent plus vivre l'un sans l'autre (obligatoire) et chacun y gagne. Ne confonds pas avec le mutualisme qui est facultatif.",
+                whyWrong: [
+                    "A. La prédation : un prédateur tue sa proie pour se nourrir. Bénéfice unilatéral.",
+                    "C. Le parasitisme : bénéfice pour le parasite, détriment pour l'hôte (unilatéral).",
+                    "D. Le commensalisme : bénéfice pour un, sans effet pour l'autre (ni bénéfice ni détriment)."
+                ]
+            },
+            {
+                id: 5,
+                text: "La glycolyse se fait au niveau :",
+                options: ["A. du cytoplasme", "B. de la matrice mitochondriale", "C. des sphères pédonculées", "D. du noyau"],
+                correct: [0],
+                course: "La <strong>glycolyse</strong> est la première étape de la dégradation du glucose. Elle se déroule dans le <strong>hyaloplasme (cytoplasme)</strong> et ne nécessite pas d'oxygène (anaérobie). Elle transforme 1 glucose (6C) en 2 pyruvates (3C) avec production de 2 ATP et 2 NADH.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Glycolyse = 'lyse du glucose' dans le CYTOplasme</span>. C'est la seule étape qui se déroule hors des mitochondries. Le cycle de Krebs (matrice) et la chaîne respiratoire (crêtes) se font DANS les mitochondries.",
+                whyWrong: [
+                    "B. La matrice mitochondriale est le lieu du cycle de Krebs, pas de la glycolyse.",
+                    "C. Les sphères pédonculées (crêtes mitochondriales) abritent la chaîne respiratoire.",
+                    "D. Le noyau contient l'ADN et le nucléole, pas les enzymes de la glycolyse."
+                ]
+            },
+            {
+                id: 6,
+                text: "La fermentation s'accompagne d'une production d'acide :",
+                options: ["A. phosphorique", "B. lactique", "C. pyruvique", "D. glutamique"],
+                correct: [1],
+                course: "La <strong>fermentation lactique</strong> se produit en l'absence d'oxygène (anaérobiose). Le pyruvate est réduit en <strong>acide lactique</strong> grâce au NADH produit lors de la glycolyse. Cela régénère le NAD⁺ nécessaire à la poursuite de la glycolyse.",
+                tip: "🧠 <strong>Astuce :</strong> Pense aux <span class='highlight'>crampes musculaires après un effort intense</span>. L'acide <strong>lactique</strong> s'accumule dans les muscles quand l'oxygène manque. Le pyruvate est le produit de la glycolyse, pas de la fermentation. L'acide pyruvique est transformé en acide lactique.",
+                whyWrong: [
+                    "A. L'acide phosphorique n'est pas produit par la fermentation, il intervient dans la structure de l'ATP.",
+                    "C. L'acide pyruvique est le substrat de la fermentation, pas son produit.",
+                    "D. L'acide glutamique est un acide aminé, pas un produit de fermentation."
+                ]
+            },
+            {
+                id: 7,
+                text: "Dans un cycle cellulaire, la réplication de l'ADN se produit à :",
+                options: ["A. la prophase", "B. l'anaphase", "C. la télophase", "D. l'interphase"],
+                correct: [3],
+                course: "La réplication de l'ADN a lieu pendant la <strong>phase S</strong> (S pour Synthèse) de l'<strong>interphase</strong>. Lors de cette phase, la quantité d'ADN double (2n → 4n dans une cellule diploïde), préparant ainsi la division cellulaire. L'interphase comprend G1, S et G2.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>S de Synthèse = S de 'copie'</span>. La phase S fait partie de l'INTERphase (le 'milieu' du cycle). La mitose (prophase, métaphase, anaphase, télophase) ne fait que RÉPARTIR l'ADN déjà répliqué.",
+                whyWrong: [
+                    "A. La prophase est la première phase de la mitose où l'ADN se condense en chromosomes.",
+                    "B. L'anaphase est la séparation des chromatides sœurs vers les pôles.",
+                    "C. La télophase est la reconstitution des noyaux-fils en fin de mitose."
+                ]
+            },
+            {
+                id: 8,
+                text: "Au cours de la méiose, le clivage des centromères se produit à :",
+                options: ["A. la prophase I", "B. l'anaphase I", "C. l'anaphase II", "D. la prophase II"],
+                correct: [2],
+                course: "Lors de la <strong>méiose I</strong>, ce sont les <strong>chromosomes homologues</strong> qui se séparent (les centromères restent intacts). Le <strong>clivage des centromères</strong> ne se produit qu'en <strong>anaphase II</strong>, au cours de la deuxième division, pour séparer les chromatides sœurs de chaque chromosome.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Méiose I = séparation des paires. Méiose II = séparation des chromatides</span>. Le clivage du centromère ne se produit qu'UNE SEULE FOIS, en anaphase II. Pense : 'Le centromère attend la DEUXIÈME pour se casser'.",
+                whyWrong: [
+                    "A. La prophase I est marquée par la condensation des chromosomes et le crossing-over.",
+                    "B. En anaphase I, les chromosomes homologues se séparent mais les centromères restent intacts.",
+                    "D. La prophase II prépare la deuxième division, pas de clivage des centromères."
+                ]
+            },
+            {
+                id: 9,
+                text: "Le rachitisme est dû à une carence en vitamine :",
+                options: ["A. A", "B. B", "C. C", "D. D"],
+                correct: [3],
+                course: "Le <strong>rachitisme</strong> est une maladie de la croissance osseuse chez l'enfant due à une carence en <strong>vitamine D</strong>, qui perturbe l'absorption du calcium et du phosphore. La vitamine D est synthétisée par la peau sous l'action des UV.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>D comme Déformation osseuse (rachitisme)</span>. La vitamine D fixe le Calcium sur les os. Sans elle → os mous → jambes arquées. Pense aussi : <span class='highlight'>Vitamine D = Soleil</span> ☀️ (synthèse cutanée).",
+                whyWrong: [
+                    "A. La vitamine A intervient dans la vision (cécité crépusculaire en cas de carence).",
+                    "B. La vitamine B intervient dans le métabolisme énergétique.",
+                    "C. La vitamine C intervient dans la synthèse du collagène (scorbut en cas de carence)."
+                ]
+            },
+            {
+                id: 10,
+                text: "Le réflexe achilléen est :",
+                options: ["A. polysynaptique", "B. extéroceptif", "C. intéroceptif", "D. proprioceptif"],
+                correct: [3],
+                course: "Le réflexe achilléen (ou rotulien) est un <strong>réflexe myotatique proprioceptif</strong>. Le récepteur est le <strong>fuseau neuromusculaire</strong> situé dans le muscle lui-même. Le stimulus est l'étirement du muscle, le message est conduit par des fibres afférentes vers la moelle épinière, puis une réponse motrice est envoyée au même muscle.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>PROPRIOceptif = PROPRiété du muscle lui-même</span>. Le récepteur (fuseau neuromusculaire) est dans l'organe qu'il contrôle. Extéroceptif vient de l'extérieur (peau), intéroceptif vient des viscères.",
+                whyWrong: [
+                    "A. Le réflexe achilléen est <strong>monosynaptique</strong> (1 synapse entre neurone afférent et motoneurone α).",
+                    "B. Extéroceptif : récepteurs situés à la surface du corps (peau, muqueuses externes).",
+                    "C. Intéroceptif : récepteurs situés dans les viscères (pression artérielle, pH sanguin…)."
+                ]
+            },
+            {
+                id: 11,
+                text: "En cas d'hyperglycémie, l'insuline inhibe :",
+                options: ["A. la lipogenèse", "B. la glycogénolyse", "C. la néoglucogenèse", "D. l'utilisation du glucose"],
+                correct: [1, 2],
+                course: "L'<strong>insuline</strong> est une hormone hypoglycémiante sécrétée par les cellules β des îlots de Langerhans. Elle inhibe la <strong>glycogénolyse</strong> (dégradation du glycogène en glucose) et la <strong>néoglucogenèse</strong> (synthèse de glucose à partir de substrats non glucidiques). Elle stimule au contraire la lipogenèse et l'utilisation du glucose par les cellules.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Insuline = INhibe la production de sucre</span>. Elle bloque tout ce qui fabrique du glucose (glycogénolyse, néoglucogenèse) et favorise tout ce qui le consomme. Son but : faire BAISSER la glycémie.",
+                whyWrong: [
+                    "A. L'insuline STIMULE la lipogenèse (stockage des graisses), elle ne l'inhibe pas.",
+                    "D. L'insuline STIMULE l'utilisation du glucose par les cellules (transporteurs GLUT4)."
+                ]
+            },
+            {
+                id: 12,
+                text: "Les acini des îlots de Langerhans sécrètent :",
+                options: ["A. l'insuline", "B. le glucagon", "C. le suc pancréatique", "D. l'adrénaline"],
+                correct: [2],
+                course: "Le pancréas a une double fonction :<br>• <strong>Exocrine</strong> : les <strong>acini</strong> sécrètent le <strong>suc pancréatique</strong> (enzymes digestives) dans le duodénum.<br>• <strong>Endocrine</strong> : les <strong>îlots de Langerhans</strong> sécrètent des hormones dans le sang (insuline par cellules β, glucagon par cellules α).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>ACIni = À CÔTÉ des îlots</span>. Les acini sont la partie exocrine (= avec canal excréteur), les îlots sont la partie endocrine (= dans le sang). Ne confonds pas : c'est la question piège classique du CAPES !",
+                whyWrong: [
+                    "A. L'insuline est sécrétée par les cellules β des îlots de Langerhans, pas par les acini.",
+                    "B. Le glucagon est sécrété par les cellules α des îlots de Langerhans.",
+                    "D. L'adrénaline est sécrétée par les médullo-surrénales."
+                ]
+            },
+            {
+                id: 13,
+                text: "Au niveau du néphron, l'ADH favorise la réabsorption :",
+                options: ["A. du glucose", "B. du sodium", "C. d'eau", "D. de l'urée"],
+                correct: [2],
+                course: "L'<strong>ADH</strong> (Hormone Antidiurétique ou vasopressine) est sécrétée par l'hypophyse postérieure. Elle agit sur le <strong>tube collecteur</strong> du néphron en augmentant sa perméabilité à l'eau via l'insertion d'aquaporines. Résultat : l'eau est réabsorbée vers le sang → urine concentrée.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>ADH = Anti-Diurèse = 'Contre l'urine'</span>. Elle retient l'eau dans l'organisme. Pense : 'ADH = Arrête De faire pipi' 💧🚫.",
+                whyWrong: [
+                    "A. La réabsorption du glucose se fait dans le tube contourné proximal, par des transporteurs, sans contrôle hormonal.",
+                    "B. La réabsorption du sodium est contrôlée par l'aldostérone, pas l'ADH.",
+                    "D. L'urée est un déchet excrété sans seuil, sa réabsorption est passive et non régulée par l'ADH."
+                ]
+            },
+            {
+                id: 14,
+                text: "La sécrétion du cortisol par la corticosurrénale est stimulée par :",
+                options: ["A. l'ACTH", "B. la TSH", "C. l'ADH", "D. la thyroxine"],
+                correct: [0],
+                course: "L'axe <strong>hypothalamo-hypophyso-corticosurrénalien</strong> :<br>Hypothalamus → CRH → Hypophyse antérieure → <strong>ACTH</strong> (adrénocorticotrophine) → Corticosurrénale → <strong>Cortisol</strong>. Le cortisol exerce un rétrocontrôle négatif sur l'axe.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>ACTH = AdrénoCorticoTrophic Hormone = 'Hormone qui nourrit le cortex surrénalien'</span>. C comme Cortisol, C comme Cortex surrénalien, C comme ACTH.",
+                whyWrong: [
+                    "B. La TSH stimule la thyroïde, pas les surrénales.",
+                    "C. L'ADH agit sur le rein (réabsorption d'eau), pas sur les surrénales.",
+                    "D. La thyroxine est une hormone thyroïdienne qui agit sur le métabolisme."
+                ]
+            },
+            {
+                id: 15,
+                text: "La réabsorption du sodium au niveau du néphron est favorisée par :",
+                options: ["A. l'aldostérone", "B. l'ADH", "C. l'adrénaline", "D. la noradrénaline"],
+                correct: [0],
+                course: "L'<strong>aldostérone</strong> est une hormone minéralocorticoïde produite par les <strong>cortico-surrénales</strong>. Elle agit sur le tube contourné distal et le tube collecteur pour favoriser la <strong>réabsorption du sodium (Na⁺)</strong> et la sécrétion de potassium (K⁺). L'eau suit le sodium par osmose.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>ALDostérone = ALD comme 'SALDé' (salé) 🧂</span>. Elle retient le sel (sodium) dans l'organisme. Système rénine-angiotensine-aldostérone activé en cas d'hypotension.",
+                whyWrong: [
+                    "B. L'ADH favorise la réabsorption d'EAU, pas directement du sodium.",
+                    "C. L'adrénaline est une hormone du stress, pas de l'équilibre hydrosodé.",
+                    "D. La noradrénaline est un neurotransmetteur du système sympathique."
+                ]
+            },
+            {
+                id: 16,
+                text: "Parmi les substances suivantes, celle qui joue le rôle d'enzyme est :",
+                options: ["A. l'inhibine", "B. la trypsine", "C. la thyroxine", "D. l'acétylcholine"],
+                correct: [1],
+                course: "La <strong>trypsine</strong> est une <strong>enzyme digestive</strong> protéolytique produite par le pancréas exocrine. Elle hydrolyse les protéines en peptides. C'est une hydrolase qui coupe les liaisons peptidiques après les acides aminés basiques (lysine, arginine).",
+                tip: "🧠 <strong>Astuce :</strong> Les enzymes ont souvent un nom en <span class='highlight'>-ASE ou -INE</span> : tryps<strong>ine</strong>, amyl<strong>ase</strong>, lip<strong>ase</strong>. L'inhibine est une HORMONE, la thyroxine aussi, l'acétylcholine est un NEUROTRANSMETTEUR.",
+                whyWrong: [
+                    "A. L'inhibine est une HORMONE produite par les cellules de Sertoli, elle inhibe la sécrétion de FSH.",
+                    "C. La thyroxine (T4) est une HORMONE thyroïdienne.",
+                    "D. L'acétylcholine est un NEUROTRANSMETTEUR de la jonction neuromusculaire."
+                ]
+            },
+            {
+                id: 17,
+                text: "Les cellules haploïdes du testicule sont les :",
+                options: ["A. cellules de Sertoli", "B. spermatides", "C. spermatogonies", "D. cellules de Leydig"],
+                correct: [1],
+                course: "Les <strong>spermatides</strong> sont issues de la méiose des spermatocytes. Elles sont <strong>haploïdes (n=23)</strong>. Elles subiront ensuite la spermiogenèse (différenciation) pour devenir des spermatozoïdes. Les spermatogonies (2n) sont diploïdes, les cellules de Sertoli et de Leydig sont diploïdes.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Spermatide = 'SpermaTIde' = TI comme 'pTIte' cellule haploïde</span>. Retiens l'ordre : Spermatogonie (2n) → Spermatocyte I (2n) → Spermatocyte II (n) → Spermatide (n) → Spermatozoïde (n).",
+                whyWrong: [
+                    "A. Les cellules de Sertoli sont diploïdes (2n), elles nourrissent les gamètes en développement.",
+                    "C. Les spermatogonies sont diploïdes (2n=46), ce sont les cellules souches de la lignée germinale.",
+                    "D. Les cellules de Leydig sont diploïdes, elles sécrètent la testostérone."
+                ]
+            },
+            {
+                id: 18,
+                text: "Les neurones du ganglion spinal sont de type :",
+                options: ["A. unipolaire", "B. bipolaire", "C. multipolaire", "D. pyramidal"],
+                correct: [0],
+                course: "Les neurones sensitifs du <strong>ganglion spinal</strong> (ou ganglion rachidien) sont des neurones <strong>unipolaires (en T)</strong>. Ils possèdent un corps cellulaire dans le ganglion, un prolongement unique qui se divise en deux : une branche périphérique (vers le récepteur) et une branche centrale (vers la moelle épinière).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Unipolaire = UN seul prolongement</span> qui se divise en T. Dessine un T : la barre verticale est le prolongement unique, les barres horizontales sont les deux branches. Le corps cellulaire est au centre du T.",
+                whyWrong: [
+                    "B. Neurones bipolaires : deux prolongements (ex: neurones de la rétine).",
+                    "C. Neurones multipolaires : plusieurs prolongements (ex: motoneurones, majorité des neurones).",
+                    "D. Neurones pyramidaux : spécifiques du cortex cérébral moteur."
+                ]
+            },
+            {
+                id: 19,
+                text: "Les canaux CVD à K⁺ s'ouvrent lorsque le potentiel de membrane atteint :",
+                options: ["A. -70 mV", "B. -50 mV", "C. 0 mV", "D. +30 mV"],
+                correct: [3],
+                course: "Lors d'un <strong>potentiel d'action</strong> :<br>1. Dépolarisation : ouverture des canaux Na⁺ voltage-dépendants (seuil ≈ -50 mV).<br>2. Repolarisation : ouverture *****ée des canaux K⁺ voltage-dépendants vers <strong>+30 mV</strong>, permettant la sortie massive de K⁺.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>K⁺ s'ouvre au SOMMET (+30 mV)</span>. Le sodium ouvre en premier (-50 mV) pour faire monter le potentiel. Le potassium ouvre au pic pour le faire redescendre. Ordre : Na⁺ monte, K⁺ descend.",
+                whyWrong: [
+                    "A. -70 mV est le potentiel de repos membranaire.",
+                    "B. -50 mV est le seuil d'ouverture des canaux Na⁺ voltage-dépendants.",
+                    "C. 0 mV est le dépassement du zéro, pas un seuil spécifique d'ouverture."
+                ]
+            },
+            {
+                id: 20,
+                text: "Les nerfs de Hering sont des nerfs :",
+                options: ["A. dépresseurs", "B. efférents", "C. vasoconstricteurs", "D. mixtes"],
+                correct: [0],
+                course: "Les <strong>nerfs de Hering</strong> (ou nerfs sino-carotidiens) sont des nerfs <strong>dépresseurs</strong> afférents qui transmettent les messages des <strong>barorécepteurs</strong> du sinus carotidien vers le centre cardiovasculaire bulbaire. Leur stimulation provoque une baisse de la pression artérielle (bradycardie + vasodilatation).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Hering = baisse la pression = DÉPRESSEur</span>. Pense à 'Hering freine le cœur'. Les nerfs de Hering informent le bulbe de l'état de la pression artérielle.",
+                whyWrong: [
+                    "B. Ce sont des nerfs AFFÉRENTS (sensitifs), pas efférents (moteurs).",
+                    "C. Ils ne sont pas vasoconstricteurs, ils transmettent l'info des barorécepteurs.",
+                    "D. Ils sont afférents uniquement, pas mixtes."
+                ]
+            },
+            {
+                id: 21,
+                text: "Au niveau du sinus carotidien, les récepteurs sensoriels sont des :",
+                options: ["A. thermorécepteurs", "B. mécanorécepteurs", "C. chémorécepteurs", "D. nocirécepteurs"],
+                correct: [1],
+                course: "Les <strong>barorécepteurs</strong> du sinus carotidien sont des <strong>mécanorécepteurs</strong> sensibles à l'<strong>étirement</strong> de la paroi artérielle causé par les variations de pression artérielle.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>MÉCANOrécepteur = sensible à une déformation MÉCANIQUE</span> (étirement, pression). Le sinus carotidien détecte l'étirement de la paroi artérielle = stimulus mécanique.",
+                whyWrong: [
+                    "A. Les thermorécepteurs détectent les variations de température (peau, hypothalamus).",
+                    "C. Les chémorécepteurs carotidiens sont dans le glomus carotidien (O₂, CO₂, pH).",
+                    "D. Les nocirécepteurs détectent la douleur."
+                ]
+            },
+            {
+                id: 22,
+                text: "L'aldostérone est une hormone produite par :",
+                options: ["A. l'hypophyse antérieure", "B. l'hypophyse postérieure", "C. les cortico-surrénales", "D. l'hypothalamus"],
+                correct: [2],
+                course: "L'aldostérone est une hormone <strong>minéralocorticoïde</strong> produite par la <strong>zone glomérulée</strong> du cortex des glandes <strong>cortico-surrénales</strong>. Elle régule l'équilibre hydrosodé.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>ALDOstérone → 'AL' dans 'surrénAL'</span>. Les surrénales produisent l'aldostérone (cortex) et l'adrénaline (médulla). Hypophyse produit ACTH, TSH, FSH, LH, ADH, GH…",
+                whyWrong: [
+                    "A. L'hypophyse antérieure (adénohypophyse) produit ACTH, TSH, FSH, LH, GH, prolactine.",
+                    "B. L'hypophyse postérieure (neurohypophyse) libère ADH et ocytocine (produites par l'hypothalamus).",
+                    "D. L'hypothalamus produit GnRH, CRH, TRH… et ADH/ocytocine (stockées dans la posthypophyse)."
+                ]
+            },
+            {
+                id: 23,
+                text: "En cas d'hypotension, l'aldostérone favorise la réabsorption de :",
+                options: ["A. Na⁺", "B. K⁺", "C. Ca²⁺", "D. H₂O"],
+                correct: [0],
+                course: "En cas d'<strong>hypotension</strong>, le système rénine-angiotensine-aldostérone est activé. L'aldostérone stimule la <strong>réabsorption de Na⁺</strong> au niveau du tube contourné distal. L'eau suit passivement par osmose, ce qui augmente la volémie et la pression artérielle.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>ALDOstérone retient le SALÉ (Na⁺)</span>. Le sel retient l'eau. Donc aldostérone ↑ → Na⁺ réabsorbé → eau suit → volume sanguin ↑ → pression ↑.",
+                whyWrong: [
+                    "B. L'aldostérone favorise la SÉCRÉTION (élimination) du K⁺, pas sa réabsorption.",
+                    "C. Le Ca²⁺ est régulé par la parathormone et la calcitonine.",
+                    "D. L'eau est réabsorbée indirectement par osmose suite à la réabsorption de Na⁺, mais l'aldostérone agit directement sur Na⁺."
+                ]
+            },
+            {
+                id: 24,
+                text: "Dans le globe terrestre, la discontinuité de Gutenberg est située à une profondeur de :",
+                options: ["A. 35 km", "B. 70 km", "C. 2900 km", "D. 5100 km"],
+                correct: [2],
+                course: "La <strong>discontinuité de Gutenberg</strong> marque la limite entre le <strong>manteau solide</strong> et le <strong>noyau externe liquide</strong>, à <strong>2900 km</strong> de profondeur. Elle est mise en évidence par la disparition des ondes S (qui ne se propagent pas dans les liquides).",
+                tip: "🧠 <strong>Astuce mnémotechnique :</strong><br>• <span class='highlight'>Moho = 35 km</span> (croûte/manteau) — petit chiffre<br>• <span class='highlight'>Gutenberg = 2900 km</span> (manteau/noyau) — grand chiffre<br>• <span class='highlight'>Lehmann = 5100 km</span> (noyau externe/interne)",
+                whyWrong: [
+                    "A. 35 km = discontinuité de Mohorovičić (Moho), limite croûte/manteau.",
+                    "B. 70 km = base de la lithosphère sous les continents (LVZ).",
+                    "D. 5100 km = discontinuité de Lehmann, limite noyau externe/noyau interne (graine)."
+                ]
+            },
+            {
+                id: 25,
+                text: "Le fossile caractéristique de l'ère secondaire est :",
+                options: ["A. l'ammonite", "B. le trilobite", "C. le strombe", "D. la nummulite"],
+                correct: [0],
+                course: "L'<strong>ammonite</strong> est un mollusque céphalopode fossile caractéristique de l'<strong>ère secondaire (Mésozoïque)</strong>. Elle s'est éteinte lors de la crise Crétacé-Tertiaire (-65 Ma).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>AMMO-nite comme 'AMMO-niac' = Secondaire</span>. Trilobite = Primaire. Nummulite = Tertiaire (Éocène). Chaque ère a son fossile stratigraphique.",
+                whyWrong: [
+                    "B. Le trilobite est caractéristique de l'ère primaire (Paléozoïque).",
+                    "C. Le strombe est un gastéropode actuel, pas un fossile stratigraphique.",
+                    "D. La nummulite est un foraminifère caractéristique du Tertiaire (Éocène)."
+                ]
+            },
+            {
+                id: 26,
+                text: "Au niveau du néphron, les substances excrétées sans seuil dans les urines sont :",
+                options: ["A. le glucose", "B. les chlorures", "C. l'urée", "D. les phosphates"],
+                correct: [2],
+                course: "L'<strong>urée</strong> est un déchet azoté <strong>excrété sans seuil</strong> : elle est filtrée par le glomérule et n'est que très peu réabsorbée. Le glucose, en revanche, est totalement réabsorbé jusqu'au <strong>seuil rénal</strong> (1,8 g/L) ; au-delà, il apparaît dans les urines (glycosurie du diabète).",
+                tip: "🧠 <strong>Astuce :</strong> Le glucose est <span class='highlight'>'trop précieux pour être jeté'</span> → réabsorbé avec un seuil. L'urée est un <span class='highlight'>'déchet toxique'</span> → éliminée sans seuil.",
+                whyWrong: [
+                    "A. Le glucose est totalement réabsorbé jusqu'à son seuil rénal (1,8 g/L).",
+                    "B. Les chlorures sont partiellement réabsorbés selon les besoins.",
+                    "D. Les phosphates sont partiellement réabsorbés sous contrôle de la parathormone."
+                ]
+            },
+            {
+                id: 27,
+                text: "Au niveau de la cellule, le cycle de Krebs se déroule dans :",
+                options: ["A. le noyau", "B. le cytoplasme", "C. les chloroplastes", "D. les mitochondries"],
+                correct: [3],
+                course: "Le <strong>cycle de Krebs</strong> (ou cycle de l'acide citrique) se déroule dans la <strong>matrice mitochondriale</strong>. Il oxyde l'acétyl-CoA en CO₂ et produit du NADH, du FADH₂ et du GTP.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Krebs = M comme Mitochondrie et Matrice</span>. Glycolyse = Cytoplasme. Cycle de Krebs = Mitochondrie (matrice). Chaîne respiratoire = Crêtes mitochondriales.",
+                whyWrong: [
+                    "A. Le noyau contient l'ADN, pas les enzymes du cycle de Krebs.",
+                    "B. Le cytoplasme est le lieu de la glycolyse, pas du cycle de Krebs.",
+                    "C. Les chloroplastes sont le siège de la photosynthèse chez les végétaux."
+                ]
+            },
+            {
+                id: 28,
+                text: "La paramécie est un organisme :",
+                options: ["A. protozoaire", "B. autotrophe", "C. métazoaire", "D. procaryote"],
+                correct: [0],
+                course: "La <strong>paramécie</strong> est un <strong>protozoaire</strong> : organisme unicellulaire <strong>eucaryote</strong> hétérotrophe. Elle se nourrit de bactéries et de microalgues par phagocytose.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>PROTOzoaire = 'PREMIER animal' (unicellulaire eucaryote)</span>. Protozoaire ≠ Procaryote (bactérie, sans noyau). Métazoaire = pluricellulaire. La paramécie a UNE seule cellule → protozoaire.",
+                whyWrong: [
+                    "B. La paramécie est HÉTÉROTROPHE, elle se nourrit de matière organique.",
+                    "C. Métazoaire = animal PLURICELLULAIRE (ex : éponge, ver, mammifère).",
+                    "D. Procaryote = sans noyau (bactéries). La paramécie a un noyau → EUCARYOTE."
+                ]
+            },
+            {
+                id: 29,
+                text: "La propriété commune à la sérothérapie et la vaccination est :",
+                options: ["A. la transférabilité", "B. la mémoire", "C. la spécificité", "D. la protection durable"],
+                correct: [2],
+                course: "La <strong>spécificité</strong> est la propriété commune à la sérothérapie et à la vaccination : les deux ciblent un <strong>antigène spécifique</strong>. La vaccination confère une mémoire immunitaire durable ; la sérothérapie injecte des anticorps déjà produits, sans mémoire.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Les DEUX sont SPÉCIFIQUES d'un antigène</span> (ex : antitétanique). La vaccination donne une MÉMOIRE (longue durée). La sérothérapie est TRANSFÉRABLE (on peut donner les anticorps à quelqu'un d'autre) mais SANS mémoire.",
+                whyWrong: [
+                    "A. La transférabilité est propre à la sérothérapie (anticorps injectables).",
+                    "B. La mémoire immunitaire est propre à la vaccination (lymphocytes mémoire).",
+                    "D. La protection durable est propre à la vaccination (plusieurs années)."
+                ]
+            },
+            {
+                id: 30,
+                text: "Dans le système immunitaire, l'organe lymphoïde primaire est :",
+                options: ["A. le thymus", "B. la peau", "C. la rate", "D. les amygdales"],
+                correct: [0],
+                course: "Les organes lymphoïdes <strong>primaires (centraux)</strong> sont la <strong>moelle osseuse</strong> (maturation des LB) et le <strong>thymus</strong> (maturation des LT). Les organes lymphoïdes secondaires (rate, ganglions, amygdales) sont les lieux de rencontre avec l'antigène.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>PRIMAIRE = là où les lymphocytes APPRENNENT (maturation)</span>. Thymus = école des LT. Moelle osseuse = école des LB. Secondaire = là où ils TRAVAILLENT (rate, ganglions).",
+                whyWrong: [
+                    "B. La peau est une barrière physique non spécifique (immunité innée).",
+                    "C. La rate est un organe lymphoïde SECONDAIRE.",
+                    "D. Les amygdales sont des organes lymphoïdes SECONDAIRES."
+                ]
+            },
+            {
+                id: 31,
+                text: "La maturation des lymphocytes B se produit dans :",
+                options: ["A. le thymus", "B. la rate", "C. la moelle osseuse", "D. les ganglions lymphatiques"],
+                correct: [2],
+                course: "Les <strong>lymphocytes B</strong> naissent et maturent dans la <strong>moelle osseuse</strong> (Bone marrow en anglais → Lymphocyte B). Ils y acquièrent leur immunocompétence avant de migrer vers les organes lymphoïdes secondaires.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Lymphocyte B = 'Bone marrow' = Moelle osseuse</span> en anglais. Lymphocyte T = 'Thymus'. Le nom indique le lieu de maturation !",
+                whyWrong: [
+                    "A. Le thymus est le lieu de maturation des lymphocytes T.",
+                    "B. La rate est un organe lymphoïde secondaire (rencontre avec l'antigène).",
+                    "D. Les ganglions sont des organes lymphoïdes secondaires."
+                ]
+            },
+            {
+                id: 32,
+                text: "Dans la réaction allergique, la libération des médiateurs de l'inflammation est assurée par les :",
+                options: ["A. mastocytes", "B. plasmocytes", "C. macrophages", "D. lymphocytes"],
+                correct: [0],
+                course: "Lors d'une réaction allergique, les <strong>mastocytes</strong> (cellules contenant des granules d'histamine) sont activés par la fixation de l'allergène sur les IgE fixées à leur surface. Ils dégranulent et libèrent de l'<strong>histamine</strong> et d'autres médiateurs de l'inflammation.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>MASTocyte = MASt'histamine à libérer !</span> Pense à 'mastocyte qui explose et libère l'histamine'. Les plasmocytes produisent des anticorps, les macrophages phagocytent.",
+                whyWrong: [
+                    "B. Les plasmocytes sont des LB différenciés qui produisent des anticorps.",
+                    "C. Les macrophages sont des phagocytes, ils ingèrent les pathogènes.",
+                    "D. Les lymphocytes sont trop génériques ; les mastocytes sont les cellules effectrices de l'allergie."
+                ]
+            },
+            {
+                id: 33,
+                text: "Le croisement de drosophiles de génotype A//a B//b donne une génération dont les proportions sont :",
+                options: ["A. 1/4, 1/4, 1/4, 1/4", "B. (1-p)/2, (1-p)/2, p/2, p/2", "C. 9/16, 3/16, 3/16, 1/16", "D. 1/2, 1/2"],
+                correct: [1],
+                course: "La notation <strong>A//a B//b</strong> avec doubles barres indique une <strong>liaison factorielle (linkage)</strong> : les deux gènes sont sur le même chromosome. Les proportions sont <strong>(1-p)/2, (1-p)/2, p/2, p/2</strong>, où p est le <strong>taux de recombinaison</strong> (< 50%). La réponse C (9/16, 3/16…) correspond au dihybridisme indépendant de Mendel.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>// = liaison physique sur le même chromosome</span>. Les proportions ne sont JAMAIS 9/16, 3/16… dans ce cas. La double barre // est très différente d'une barre simple / qui indique l'allèle.",
+                whyWrong: [
+                    "A. 1/4, 1/4, 1/4, 1/4 correspond à l'autofécondation d'un double hétérozygote avec gènes INDÉPENDANTS.",
+                    "C. 9/16, 3/16, 3/16, 1/16 correspond au dihybridisme INDÉPENDANT avec dominance.",
+                    "D. 1/2, 1/2 correspond à un monohybridisme simple (1 seul gène)."
+                ]
+            },
+            {
+                id: 34,
+                text: "Le taux de LH se maintient faible et constant chez une femme :",
+                options: ["A. ménopausée", "B. ovariectomisée", "C. sous pilule", "D. dont le cycle est normal"],
+                correct: [2],
+                course: "Chez une femme <strong>sous pilule combinée</strong> (œstro-progestative), les hormones de synthèse exercent un <strong>rétrocontrôle négatif constant</strong> sur l'axe H-H → LH reste <strong>basse et constante</strong> → pas de pic de LH → pas d'ovulation. Chez la femme ménopausée ou ovariectomisée, la LH est au contraire TRÈS ÉLEVÉE par absence de rétrocontrôle.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Pilule = Pas de Pic (de LH)</span>. La pilule bloque l'ovulation en empêchant le pic de LH. Femme ménopausée/ovariectomisée = plus d'ovaires = plus de rétrocontrôle → LH très HAUTE.",
+                whyWrong: [
+                    "A. Chez la femme ménopausée, la LH est ÉLEVÉE (plus de rétrocontrôle négatif par les œstrogènes).",
+                    "B. Chez la femme ovariectomisée, même situation : LH très élevée.",
+                    "D. Chez la femme au cycle normal, la LH fluctue et présente un pic au J14."
+                ]
+            },
+            {
+                id: 35,
+                text: "Chez la femme, la sécrétion simultanée d'œstrogènes et de progestérone est assurée par :",
+                options: ["A. le placenta", "B. le follicule cavitaire", "C. l'ovocyte", "D. le follicule de De Graaf"],
+                correct: [0],
+                course: "Le <strong>placenta</strong>, à partir de la 11ème semaine de grossesse, prend le relais hormonal du corps jaune et sécrète <strong>œstrogènes + progestérone</strong> simultanément pour maintenir la grossesse. Le corps jaune ne produit les deux que de J14 à J28 (ou jusqu'à la 11ème semaine si fécondation).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>PLACENTA = Relais du corps jaune</span>. Avant 11 semaines : corps jaune (progestérone). Après 11 semaines : placenta (œstrogènes + progestérone). Le follicule cavitaire/de De Graaf produit surtout de l'œstradiol.",
+                whyWrong: [
+                    "B. Le follicule cavitaire sécrète principalement de l'œstradiol, pas de progestérone.",
+                    "C. L'ovocyte est un gamète, pas une glande endocrine.",
+                    "D. Le follicule de De Graaf sécrète de l'œstradiol, pas de progestérone."
+                ]
+            },
+            {
+                id: 36,
+                text: "Les CVD à Ca²⁺ sont localisés au niveau :",
+                options: ["A. de la membrane post synaptique", "B. du cône axonique", "C. du nœud de Ranvier", "D. du bouton synaptique"],
+                correct: [3],
+                course: "Les <strong>canaux voltage-dépendants à Ca²⁺</strong> sont concentrés au niveau du <strong>bouton synaptique</strong> (terminaison axonale). L'arrivée du potentiel d'action dépolarise la membrane → ouverture des canaux Ca²⁺ → influx de Ca²⁺ → exocytose des neurotransmetteurs.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Ca²⁺ = 'Ça' déclenche la libération des neurotransmetteurs au BOUTON</span>. Le bouton synaptique est le seul endroit où le Ca²⁺ entre massivement pour l'exocytose.",
+                whyWrong: [
+                    "A. La membrane post-synaptique possède des récepteurs aux neurotransmetteurs (canaux ligand-dépendants).",
+                    "B. Le cône axonique (ou segment initial) est riche en canaux Na⁺ voltage-dépendants (genèse du PA).",
+                    "C. Le nœud de Ranvier est riche en canaux Na⁺ et K⁺ pour la conduction saltatoire."
+                ]
+            },
+            {
+                id: 37,
+                text: "Dans la succession de l'apparition des êtres vivants, la forme intermédiaire entre les poissons et les batraciens est :",
+                options: ["A. l'archéoptéryx", "B. l'ichtyostéga", "C. dimétrodon", "D. ornithorynque"],
+                correct: [1],
+                course: "L'<strong>ichtyostéga</strong> est un fossile du Dévonien présentant des caractères mixtes :<br>• Poissons : écailles, nageoire caudale à rayons<br>• Tétrapodes : membres avec doigts, ceintures solides.<br>C'est une forme transitionnelle entre les poissons crossoptérygiens et les premiers amphibiens.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>ICHTYOs = Poisson en grec. Stéga = toit/carapace (tétrapode)</span>. Mi-poisson, mi-tétrapode. Archéoptéryx = reptile/oiseau. Dimétrodon = reptile mammalien (pas dinosaure).",
+                whyWrong: [
+                    "A. L'archéoptéryx est une forme transitionnelle entre reptiles et oiseaux (Jurassique).",
+                    "C. Dimétrodon est un reptile mammalien du Permien (synapside), pas une forme poissons/batraciens.",
+                    "D. L'ornithorynque est un mammifère actuel qui pond des œufs, pas un fossile transitionnel."
+                ]
+            },
+            {
+                id: 38,
+                text: "La croûte continentale du globe terrestre est constituée de :",
+                options: ["A. péridotites", "B. granite", "C. basalte", "D. fer et nickel"],
+                correct: [1],
+                course: "La <strong>croûte continentale</strong> est principalement constituée de <strong>granite</strong> (roche magmatique grenue, composition : quartz + feldspaths + micas). Elle a une densité moyenne de 2,7. La croûte océanique est constituée de basalte.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>GRANite = GRAND continent</span>. Basalte = fond océanique. Péridotite = manteau. Fer/Nickel = noyau.",
+                whyWrong: [
+                    "A. Les péridotites constituent le manteau supérieur.",
+                    "C. Le basalte constitue la croûte océanique et le plancher océanique.",
+                    "D. Le fer et le nickel constituent le noyau terrestre (NIFE)."
+                ]
+            },
+            {
+                id: 39,
+                text: "La lave émise par un volcan provient :",
+                options: ["A. de la croûte", "B. de la lithosphère", "C. de l'asthénosphère", "D. du manteau inférieur"],
+                correct: [2],
+                course: "La lave provient de la <strong>fusion partielle des péridotites</strong> de l'<strong>asthénosphère</strong> (manteau supérieur ductile, entre 100 et 250 km de profondeur). La remontée de ce magma forme les chambres magmatiques sous les volcans.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Asthénosphère = zone de FUSION PARTIELLE</span>. C'est la seule couche suffisamment chaude et ductile pour fondre partiellement. La croûte fond très rarement (anatexie crustale).",
+                whyWrong: [
+                    "A. La croûte ne fond que dans des conditions exceptionnelles (anatexie en contexte de collision).",
+                    "B. La lithosphère est rigide, elle ne produit pas de magma par fusion.",
+                    "D. Le manteau inférieur est trop profond et solide."
+                ]
+            },
+            {
+                id: 40,
+                text: "Chez les spermaphytes, la mégaspore évolue en sac embryonnaire suite à des mitoses dont le nombre est :",
+                options: ["A. 1", "B. 2", "C. 3", "D. 4"],
+                correct: [2],
+                course: "Le <strong>sac embryonnaire</strong> (gamétophyte femelle des angiospermes) est issu de la mégaspore fonctionnelle qui subit <strong>3 mitoses successives</strong> sans cytodiérèse, produisant 8 noyaux : 3 antipodes, 2 synergides, 1 oosphère, 2 noyaux polaires.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>3 mitoses → 8 noyaux</span> (2³ = 8). La mégaspore = 1 cellule → 1ère mitose → 2 → 2ème → 4 → 3ème → 8 noyaux dans le sac embryonnaire.",
+                whyWrong: [
+                    "A. 1 mitose donnerait 2 noyaux, insuffisant.",
+                    "B. 2 mitoses donneraient 4 noyaux, insuffisant.",
+                    "D. 4 mitoses donneraient 16 noyaux, pas observé dans le sac embryonnaire."
+                ]
+            },
+            {
+                id: 41,
+                text: "L'œuf embryon est le résultat de la fusion d'un anthérozoïde avec :",
+                options: ["A. l'oosphère", "B. les synergides", "C. les noyaux du sac", "D. les antipodes"],
+                correct: [0],
+                course: "La <strong>double fécondation</strong> chez les angiospermes :<br>• 1er anthérozoïde + <strong>oosphère</strong> → <strong>œuf-embryon</strong> (2n) → futur embryon<br>• 2ème anthérozoïde + 2 noyaux polaires → <strong>albumen</strong> (3n) → tissu nourricier",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>OOSphère = Oeuf (comme Ovule)</span>. L'oosphère est le gamète femelle, c'est elle qui donne l'embryon. Les synergides guident le tube pollinique, les antipodes dégénèrent.",
+                whyWrong: [
+                    "B. Les synergides guident le tube pollinique mais ne participent pas à la fécondation.",
+                    "C. Les noyaux polaires fusionnent avec le 2ème anthérozoïde pour donner l'albumen (3n).",
+                    "D. Les antipodes sont 3 cellules à l'opposé du micropyle, elles dégénèrent."
+                ]
+            },
+            {
+                id: 42,
+                text: "L'association à bénéfice unilatéral entre deux espèces dont l'une tire profit au dépens de l'autre est appelée :",
+                options: ["A. parasitisme", "B. compétition", "C. prédation", "D. neutralisme"],
+                correct: [0],
+                course: "Le <strong>parasitisme</strong> est une relation où le <strong>parasite vit aux dépens de l'hôte</strong> sans le tuer immédiatement. Bénéfice pour le parasite, détriment pour l'hôte. Exemples : ténia, plasmodium (paludisme), gui.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Parasitisme ≠ Prédation</span>. Le parasite ne tue PAS son hôte (ou lentement). Le prédateur TUE sa proie. Pense : 'Le parasite a besoin de son hôte vivant pour survivre'.",
+                whyWrong: [
+                    "B. La compétition est une relation à double détriment.",
+                    "C. La prédation implique la MORT de la proie.",
+                    "D. Le neutralisme est une absence d'interaction entre deux espèces."
+                ]
+            },
+            {
+                id: 43,
+                text: "L'ADN est un polymère de :",
+                options: ["A. désoxyribose", "B. nucléosides", "C. bases azotées", "D. nucléotides"],
+                correct: [3],
+                course: "L'ADN est un polymère de <strong>désoxyribonucléotides</strong>. Chaque nucléotide est composé de :<br>• 1 groupement phosphate<br>• 1 sucre (désoxyribose)<br>• 1 base azotée (A, T, C, G)",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>NucléoTIDE = l'unité COMPLÈTE (sucre + phosphate + base)</span>. NucléoSIDE = sucre + base (sans phosphate). Base azotée = seulement A, T, C ou G.",
+                whyWrong: [
+                    "A. Le désoxyribose est le sucre, un composant du nucléotide, pas le polymère entier.",
+                    "B. Les nucléosides sont sucre + base (sans phosphate), pas l'unité complète de l'ADN.",
+                    "C. Les bases azotées sont fixées au sucre, elles ne forment pas le squelette du polymère."
+                ]
+            },
+            {
+                id: 44,
+                text: "Les effecteurs de la RIMC sont des :",
+                options: ["A. LTa", "B. LTc", "C. LT8", "D. macrophages"],
+                correct: [1],
+                course: "La <strong>RIMC</strong> (Réaction Immunitaire à Médiation Cellulaire) fait intervenir les <strong>LTc</strong> (lymphocytes T cytotoxiques ou LT CD8⁺) comme cellules effectrices. Ils détruisent directement les cellules infectées en libérant de la perforine et des granzymes.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>LTc = T Cytotoxique = Tueur de cellules infectées</span>. RIMC = Immunité CELLULAIRE. LTa (LT4) = helper, aide. LT8 (ou LTc) = tueur.",
+                whyWrong: [
+                    "A. Les LTa (LT CD4⁺ helper) sont des cellules régulatrices, pas effectrices.",
+                    "C. LT8 est un synonyme de LTc, mais n'est pas le terme le plus précis.",
+                    "D. Les macrophages sont des cellules de l'immunité innée, pas les effecteurs spécifiques de la RIMC."
+                ]
+            },
+            {
+                id: 45,
+                text: "Dans la réaction immunitaire spécifique, les LT4 jouent le rôle de cellules :",
+                options: ["A. présentatrices de l'antigène", "B. phagocytaires", "C. sécrétrices d'interleukines", "D. effectrices"],
+                correct: [2],
+                course: "Les <strong>LT4</strong> (lymphocytes T CD4⁺ ou helper/auxiliaires) sont les <strong>chefs d'orchestre</strong> de la réponse immunitaire. Ils sécrètent des <strong>interleukines</strong> (IL-2, IL-4…) qui activent les LB (production d'anticorps) et les LTc (cytotoxicité).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>LT4 = 'Leader' = Chef d'orchestre</span>. Ils ne tuent pas, ils DONNENT DES ORDRES via les interleukines. Les cellules présentatrices d'antigène sont les macrophages, cellules dendritiques, LB.",
+                whyWrong: [
+                    "A. Les cellules présentatrices sont les macrophages, cellules dendritiques, LB.",
+                    "B. Les cellules phagocytaires sont les macrophages et neutrophiles.",
+                    "D. Les cellules effectrices sont les LTc (cytotoxiques) et les plasmocytes (anticorps)."
+                ]
+            },
+            {
+                id: 46,
+                text: "L'inhibine, produite par les cellules de Sertoli, freine la sécrétion de :",
+                options: ["A. FSH", "B. LH", "C. Gn-Rh", "D. testostérone"],
+                correct: [0],
+                course: "L'<strong>inhibine</strong> est une hormone glycoprotéique produite par les <strong>cellules de Sertoli</strong> (chez l'homme) et les cellules de la granulosa (chez la femme). Elle exerce un <strong>rétrocontrôle négatif spécifique</strong> sur la sécrétion de <strong>FSH</strong> par l'antéhypophyse, sans affecter la LH.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>INHIBine → INHIBE la FSH</span>. C'est le seul rétrocontrôle qui distingue FSH et LH. La testostérone inhibe les deux (FSH et LH) via le GnRH.",
+                whyWrong: [
+                    "B. La LH est principalement régulée par la testostérone (rétrocontrôle négatif).",
+                    "C. Le Gn-RH est inhibé par la testostérone, pas spécifiquement par l'inhibine.",
+                    "D. La testostérone est produite par les cellules de Leydig, pas inhibée par l'inhibine."
+                ]
+            },
+            {
+                id: 47,
+                text: "L'émission du 2ème globule polaire se produit au cours de :",
+                options: ["A. l'ovulation", "B. la nidation", "C. la fécondation", "D. la menstruation"],
+                correct: [2],
+                course: "L'ovocyte II est <strong>bloqué en métaphase II</strong> lors de l'ovulation. La pénétration du spermatozoïde lors de la <strong>fécondation</strong> déclenche la reprise et l'achèvement de la méiose II → émission du <strong>2ème globule polaire</strong> et formation de l'ovule.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>2ème globule polaire = FÉCONDATION</span>. 1er globule polaire = juste avant l'ovulation. Le spermatozoïde 'réveille' l'ovocyte II bloqué en métaphase II.",
+                whyWrong: [
+                    "A. L'ovulation expulse l'ovocyte II bloqué en métaphase II (avec 1er globule polaire déjà émis).",
+                    "B. La nidation est l'implantation du blastocyste dans l'endomètre (J6-J7 après fécondation).",
+                    "D. La menstruation est la desquamation de l'endomètre en début de cycle."
+                ]
+            },
+            {
+                id: 48,
+                text: "Les cellules cibles de la hCG sont situées au niveau :",
+                options: ["A. des follicules ovariens", "B. du corps jaune", "C. de l'hypophyse", "D. de l'endomètre"],
+                correct: [1],
+                course: "La <strong>hCG</strong> (hormone gonadotrophine chorionique) est sécrétée par le trophoblaste dès la nidation (J6-J7). Sa cible est le <strong>corps jaune</strong> qu'elle maintient actif pour qu'il continue à sécréter progestérone et œstrogènes jusqu'à la 11ème semaine (relais placentaire).",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>hCG sauve le Corps Jaune</span>. C'est l'hormone détectée par les tests de grossesse. Elle 'imite' la LH pour maintenir le corps jaune en vie.",
+                whyWrong: [
+                    "A. Les follicules ovariens répondent à FSH et LH, pas à l'hCG.",
+                    "C. L'hypophyse sécrète FSH et LH, elle n'est pas la cible de l'hCG.",
+                    "D. L'endomètre répond à la progestérone et aux œstrogènes, pas directement à l'hCG."
+                ]
+            },
+            {
+                id: 49,
+                text: "La dopamine, libérée au niveau du système limbique est :",
+                options: ["A. une hormone", "B. un neurotransmetteur", "C. une neurohormone", "D. une enzyme"],
+                correct: [1],
+                course: "La <strong>dopamine</strong> libérée au niveau du <strong>système limbique</strong> (noyau accumbens) agit comme un <strong>neurotransmetteur</strong> dans la synapse entre deux neurones. Elle est impliquée dans le circuit de la récompense et du plaisir.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Dopamine dans le cerveau = neurotransmetteur</span>. Une neurohormone est libérée dans le SANG (ex : dopamine hypothalamique inhibant la prolactine). Une hormone est produite par une glande.",
+                whyWrong: [
+                    "A. Dans le système limbique, la dopamine agit localement (synapse), pas à distance comme une hormone.",
+                    "C. Une neurohormone est sécrétée dans le sang par un neurone (ex : ADH, ocytocine).",
+                    "D. La dopamine est une molécule chimique messagère, pas une enzyme."
+                ]
+            },
+            {
+                id: 50,
+                text: "La naissance d'une fille saine dont les deux parents sont atteints d'une maladie héréditaire montre que l'allèle de la maladie est :",
+                options: ["A. récessif autosomal", "B. récessif porté par X", "C. dominant autosomal", "D. dominant porté par X"],
+                correct: [2],
+                course: "Si deux parents <strong>atteints</strong> ont une fille <strong>saine</strong>, ils sont obligatoirement <strong>hétérozygotes</strong> (Aa × Aa) et l'allèle morbide est <strong>dominant autosomal</strong>. En effet, s'ils étaient homozygotes dominants (AA), tous leurs enfants seraient atteints. Si l'allèle était récessif, deux parents atteints auraient tous leurs enfants atteints.",
+                tip: "🧠 <strong>Astuce :</strong> <span class='highlight'>Deux atteints → enfant sain = MALADIE DOMINANTE</span>. Si la maladie était récessive, les parents seraient aa × aa → 100% aa (atteints). Impossible d'avoir un enfant sain.",
+                whyWrong: [
+                    "A. Si récessif autosomal, deux parents atteints (aa × aa) → 100% enfants atteints.",
+                    "B. Si récessif porté par X, une fille saine de deux parents atteints est possible mais le père transmettrait son X malade à toutes ses filles.",
+                    "D. Si dominant porté par X, le père transmettrait son X malade à toutes ses filles → toutes atteintes."
+                ]
+            }
+        ];
+
+        // ═══════════ GLOBAL STATE ═══════════
+        let currentMode = 'training';
+        let userAnswers = {};
+        let verifiedQuestions = {};
+        let examTimeLeft = 3600;
+        let examTimerInterval = null;
+        let examSubmitted = false;
+
+        // ═══════════ RENDER ═══════════
+        function renderAllQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            questionsData.forEach(q => {
+                const isMulti = q.correct.length > 1;
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = 'q-card-' + q.id;
+                card.innerHTML = `
+                    <div class="q-header">
+                        <div class="q-num" id="q-num-${q.id}">${q.id}</div>
+                        <div class="q-text">${q.text}${isMulti ? ' <span class="multi-badge">⚠️ Plusieurs réponses</span>' : ''}</div>
+                    </div>
+                    <div class="q-options" id="q-options-${q.id}">
+                        ${q.options.map((opt, i) => `
+                            <div class="q-option" id="opt-${q.id}-${i}" onclick="handleOptionClick(${q.id}, ${i})">
+                                <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+                                <span>${opt.substring(3)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="q-feedback" id="q-feedback-${q.id}"></div>
+                    <button class="btn-verify" id="btn-verify-${q.id}" 
+                            onclick="verifySingleQuestion(${q.id})" disabled 
+                            style="display:${currentMode === 'training' ? 'inline-block' : 'none'}">
+                        ✅ Vérifier
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+
+            restoreUIState();
+        }
+
+        function restoreUIState() {
+            Object.keys(userAnswers).forEach(qId => {
+                const answers = userAnswers[qId];
+                if (!answers) return;
+                answers.forEach(i => {
+                    const opt = document.getElementById('opt-' + qId + '-' + i);
+                    if (opt) opt.classList.add('selected');
+                });
+                if (currentMode === 'training') updateVerifyButtonState(parseInt(qId));
+            });
+            Object.keys(verifiedQuestions).forEach(qId => {
+                if (verifiedQuestions[qId]) applyVerificationUI(parseInt(qId));
+            });
+            if (currentMode === 'exam') updateExamProgress();
+        }
+
+        function handleOptionClick(qId, optIndex) {
+            if (currentMode === 'training' && verifiedQuestions[qId]) return;
+            if (currentMode === 'exam' && examSubmitted) return;
+
+            const qData = questionsData.find(q => q.id === qId);
+            const isMulti = qData.correct.length > 1;
+            if (!userAnswers[qId]) userAnswers[qId] = [];
+
+            if (isMulti) {
+                const idx = userAnswers[qId].indexOf(optIndex);
+                if (idx > -1) userAnswers[qId].splice(idx, 1);
+                else userAnswers[qId].push(optIndex);
+                document.getElementById('opt-' + qId + '-' + optIndex).classList.toggle('selected');
+            } else {
+                document.querySelectorAll('#q-options-' + qId + ' .q-option').forEach((o, i) => o.classList.toggle('selected', i === optIndex));
+                userAnswers[qId] = [optIndex];
+            }
+
+            if (currentMode === 'training') updateVerifyButtonState(qId);
+            if (currentMode === 'exam') updateExamProgress();
+        }
+
+        function updateVerifyButtonState(qId) {
+            const btn = document.getElementById('btn-verify-' + qId);
+            if (!btn) return;
+            btn.disabled = !(userAnswers[qId] && userAnswers[qId].length > 0) || verifiedQuestions[qId];
+        }
+
+        function verifySingleQuestion(qId) {
+            if (verifiedQuestions[qId]) return;
+            if (!userAnswers[qId] || userAnswers[qId].length === 0) return;
+            verifiedQuestions[qId] = true;
+            applyVerificationUI(qId);
+            updateVerifyButtonState(qId);
+        }
+
+        function applyVerificationUI(qId) {
+            const qData = questionsData.find(q => q.id === qId);
+            const userAns = userAnswers[qId] || [];
+            const correctAns = qData.correct;
+            const userSorted = [...userAns].sort();
+            const correctSorted = [...correctAns].sort();
+            const isCorrect = arraysEqual(userSorted, correctSorted);
+
+            const opts = document.querySelectorAll('#q-options-' + qId + ' .q-option');
+            opts.forEach((o, i) => {
+                o.classList.add('locked');
+                if (correctAns.includes(i)) o.classList.add('correct-show');
+                if (userAns.includes(i) && !correctAns.includes(i)) o.classList.add('wrong-show');
+            });
+
+            const numCircle = document.getElementById('q-num-' + qId);
+            const card = document.getElementById('q-card-' + qId);
+            numCircle.classList.remove('correct', 'wrong');
+            card.classList.remove('answered-correct', 'answered-wrong');
+            if (isCorrect) {
+                numCircle.classList.add('correct');
+                card.classList.add('answered-correct');
+            } else {
+                numCircle.classList.add('wrong');
+                card.classList.add('answered-wrong');
+            }
+
+            // Construire le feedback enrichi
+            const fb = document.getElementById('q-feedback-' + qId);
+            const correctLetters = correctAns.map(i => String.fromCharCode(65 + i)).join(', ');
+            let wrongHTML = '';
+            if (!isCorrect && qData.whyWrong) {
+                wrongHTML = `<span class="section-label label-wrong">❌ Pourquoi les autres réponses sont fausses</span><ul>${qData.whyWrong.map(w => '<li>' + w + '</li>').join('')}</ul>`;
+            }
+
+            fb.innerHTML = `
+                <div class="feedback-content">
+                    <div class="feedback-header ${isCorrect ? 'correct' : 'wrong'}">
+                        ${isCorrect ? '✅ Correct !' : '❌ Incorrect — Réponse(s) : ' + correctLetters}
+                    </div>
+                    <div class="feedback-body">
+                        <span class="section-label label-course">📖 Explication</span>
+                        <p>${qData.course}</p>
+                        <span class="section-label label-tip">🧠 Astuce mnémotechnique</span>
+                        <p>${qData.tip}</p>
+                        ${wrongHTML}
+                    </div>
+                </div>
+            `;
+            fb.classList.add('show');
+        }
+
+        function arraysEqual(a, b) {
+            if (a.length !== b.length) return false;
+            for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+            return true;
+        }
+
+        // ═══════════ MODE SWITCHING ═══════════
+        function switchToTraining() {
+            if (currentMode === 'training') return;
+            if (examTimerInterval) { clearInterval(examTimerInterval); examTimerInterval = null; }
+            currentMode = 'training';
+            document.getElementById('btn-training').classList.add('active');
+            document.getElementById('btn-exam').classList.remove('active');
+            document.getElementById('exam-bar').classList.remove('show');
+            examSubmitted = false;
+            examTimeLeft = 3600;
+            document.getElementById('timer-text').textContent = '60:00';
+            document.getElementById('timer-display').classList.remove('warning', 'danger');
+            document.getElementById('btn-submit-exam').disabled = false;
+            document.getElementById('score-panel').classList.remove('show');
+            userAnswers = {};
+            verifiedQuestions = {};
+            renderAllQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchToExam() {
+            if (currentMode === 'exam') return;
+            if (examTimerInterval) { clearInterval(examTimerInterval); examTimerInterval = null; }
+            currentMode = 'exam';
+            document.getElementById('btn-exam').classList.add('active');
+            document.getElementById('btn-training').classList.remove('active');
+            document.getElementById('exam-bar').classList.add('show');
+            examSubmitted = false;
+            examTimeLeft = 3600;
+            document.getElementById('timer-text').textContent = '60:00';
+            document.getElementById('timer-display').classList.remove('warning', 'danger');
+            document.getElementById('answered-count').textContent = '0';
+            document.getElementById('exam-progress-bar').style.width = '0%';
+            document.getElementById('btn-submit-exam').disabled = false;
+            document.getElementById('score-panel').classList.remove('show');
+            userAnswers = {};
+            verifiedQuestions = {};
+            renderAllQuestions();
+            startExamTimer();
+            updateExamProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startExamTimer() {
+            if (examTimerInterval) clearInterval(examTimerInterval);
+            updateTimerDisplay();
+            examTimerInterval = setInterval(() => {
+                examTimeLeft--;
+                updateTimerDisplay();
+                if (examTimeLeft <= 0) { clearInterval(examTimerInterval); examTimerInterval = null;
+                    submitExam(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const min = Math.floor(examTimeLeft / 60);
+            const sec = examTimeLeft % 60;
+            document.getElementById('timer-text').textContent = min + ':' + (sec < 10 ? '0' : '') + sec;
+            const timerDiv = document.getElementById('timer-display');
+            timerDiv.classList.remove('warning', 'danger');
+            if (examTimeLeft <= 300) timerDiv.classList.add('danger');
+            else if (examTimeLeft <= 600) timerDiv.classList.add('warning');
+        }
+
+        function updateExamProgress() {
+            const answered = Object.keys(userAnswers).filter(k => userAnswers[k] && userAnswers[k].length > 0).length;
+            document.getElementById('answered-count').textContent = answered;
+            document.getElementById('exam-progress-bar').style.width = (answered / 50 * 100) + '%';
+        }
+
+        function submitExam() {
+            if (examSubmitted) return;
+            examSubmitted = true;
+            if (examTimerInterval) { clearInterval(examTimerInterval);
+                examTimerInterval = null; }
+            document.getElementById('btn-submit-exam').disabled = true;
+
+            let totalCorrect = 0;
+            questionsData.forEach(q => {
+                verifiedQuestions[q.id] = true;
+                const userAns = userAnswers[q.id] || [];
+                const userSorted = [...userAns].sort();
+                const correctSorted = [...q.correct].sort();
+                if (arraysEqual(userSorted, correctSorted)) totalCorrect++;
+                applyVerificationUI(q.id);
+            });
+
+            updateExamProgress();
+
+            const pct = Math.round(totalCorrect / 50 * 100);
+            const circle = document.getElementById('score-circle');
+            circle.textContent = pct + '%';
+            circle.className = 'score-circle';
+            if (pct >= 80) circle.classList.add('great');
+            else if (pct >= 60) circle.classList.add('good');
+            else if (pct >= 40) circle.classList.add('average');
+            else circle.classList.add('low');
+
+            const msgs = ['📖 Nécessite révision', '📚 Peut mieux faire', '👍 Bon travail', '🎉 Excellent !'];
+            document.getElementById('score-msg').textContent = msgs[pct >= 80 ? 3 : pct >= 60 ? 2 : pct >= 40 ? 1 : 0];
+            let detail = `Score : ${totalCorrect} / 50 questions correctes`;
+            const timeUsed = 3600 - examTimeLeft;
+            detail += ` • Temps : ${Math.floor(timeUsed/60)} min ${timeUsed%60} s`;
+            if (examTimeLeft <= 0) detail += ' • ⚠️ Temps écoulé';
+            document.getElementById('score-detail').textContent = detail;
+            document.getElementById('score-panel').classList.add('show');
+            document.getElementById('score-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // ═══════════ INIT ═══════════
+        renderAllQuestions();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAPES SVT 2008 — Épreuve QCM</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+body { font-family: 'Inter', sans-serif; }
+.gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%); }
+.card-glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+.option-btn { transition: all 0.2s ease; }
+.option-btn:hover:not(.locked) { transform: translateX(4px); }
+.option-btn.selected { background: rgba(59,130,246,0.2); border-color: #3b82f6; }
+.option-btn.correct { background: rgba(34,197,94,0.2); border-color: #22c55e; }
+.option-btn.wrong { background: rgba(239,68,68,0.2); border-color: #ef4444; }
+.option-btn.missed { background: rgba(234,179,8,0.2); border-color: #eab308; }
+.dot { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+.dot.answered { background: #3b82f6; color: white; }
+.dot.correct-dot { background: #22c55e; color: white; }
+.dot.wrong-dot { background: #ef4444; color: white; }
+.timer-warning { animation: pulse-red 1s infinite; }
+@keyframes pulse-red { 0%,100% { color: #ef4444; } 50% { color: #fbbf24; } }
+.score-circle { width: 180px; height: 180px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: scoreIn 1s ease-out; }
+@keyframes scoreIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.fade-in { animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+</style>
+</head>
+<body class="gradient-bg min-h-screen text-white">
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="min-h-screen flex items-center justify-center p-4">
+<div class="max-w-2xl w-full text-center fade-in">
+<div class="mb-8">
+<div class="text-6xl mb-4">🧬</div>
+<h1 class="text-4xl md:text-5xl font-800 mb-2 bg-gradient-to-r from-blue-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">CAPES SVT 2008</h1>
+<p class="text-slate-400 text-lg">Épreuve de recrutement — Programme tunisien</p>
+<p class="text-slate-500 mt-1">50 Questions à Choix Multiples</p>
+</div>
+<div class="grid md:grid-cols-2 gap-6 mt-10">
+<button onclick="startTraining()" class="card-glass rounded-2xl p-8 hover:bg-white/10 transition-all group cursor-pointer text-left">
+<div class="text-4xl mb-4">📚</div>
+<h2 class="text-xl font-700 mb-2 group-hover:text-blue-400 transition-colors">Mode Entraînement</h2>
+<p class="text-slate-400 text-sm">Vérification question par question avec feedback et explications détaillées. Sans limite de temps.</p>
+</button>
+<button onclick="startExam()" class="card-glass rounded-2xl p-8 hover:bg-white/10 transition-all group cursor-pointer text-left">
+<div class="text-4xl mb-4">🏆</div>
+<h2 class="text-xl font-700 mb-2 group-hover:text-emerald-400 transition-colors">Mode Concours</h2>
+<p class="text-slate-400 text-sm">Timer de 60 minutes. Soumission unique avec score final et correction complète.</p>
+</button>
+</div>
+<p class="text-slate-600 text-xs mt-8">⚠️ Les réponses proposées sont basées sur le programme SVT tunisien. Vérifiez avec votre sujet officiel.</p>
+</div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="hidden min-h-screen">
+<!-- Header -->
+<div class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur border-b border-white/10">
+<div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+<button onclick="goHome()" class="text-slate-400 hover:text-white transition-colors text-sm">✕ Quitter</button>
+<div id="modeLabel" class="text-sm font-600"></div>
+<div id="timerDisplay" class="hidden text-sm font-mono font-700"></div>
+</div>
+<div class="max-w-4xl mx-auto px-4 pb-2 flex items-center justify-between">
+<span id="qCounter" class="text-xs text-slate-500"></span>
+<div id="progressBar" class="flex-1 mx-4 h-1 bg-slate-700 rounded-full overflow-hidden">
+<div id="progressFill" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+</div>
+<span id="answeredCount" class="text-xs text-slate-500"></span>
+</div>
+</div>
+
+<!-- Navigation dots -->
+<div class="max-w-4xl mx-auto px-4 py-3">
+<div id="dotsContainer" class="flex flex-wrap gap-1.5 justify-center"></div>
+</div>
+
+<!-- Question area -->
+<div class="max-w-4xl mx-auto px-4 pb-32">
+<div id="questionArea" class="mt-4 fade-in"></div>
+</div>
+
+<!-- Bottom nav -->
+<div class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-white/10 p-4">
+<div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
+<button id="prevBtn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors text-sm font-500">← Précédent</button>
+<div id="actionBtns" class="flex gap-3"></div>
+<button id="nextBtn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 transition-colors text-sm font-500">Suivant →</button>
+</div>
+</div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="resultsScreen" class="hidden min-h-screen">
+<div id="resultsContent" class="max-w-4xl mx-auto px-4 py-8"></div>
+</div>
+
+<script>
+// ============ QUESTIONS DATA ============
+const questions = [
+// Q1
+{
+q: "Les dépôts du Trias de la Tunisie méridionale :",
+options: [
+"sont essentiellement gréso-évaporitiques",
+"traduisent un milieu marin profond",
+"traduisent un milieu littoral",
+"traduisent un milieu laguno-continental"
+],
+correct: [0, 3],
+explain: "Les dépôts triasiques du sud tunisien sont de nature gréso-évaporitique (argiles, grès, évaporites), caractéristiques d'un milieu laguno-continental. Ils témoignent d'une sédimentation détritique et chimique en environnement confiné, et non d'un milieu marin profond ou littoral."
+},
+// Q2
+{
+q: "Les roches magmatiques et volcaniques :",
+options: [
+"Le basalte est une roche magmatique entièrement cristallisée qui renferme du quartz",
+"Le granite est une roche volcanique (affleurement à Galb Saadmoun)",
+"Le granite est une roche magmatique entièrement cristallisée qui renferme du quartz, des feldspaths et des micas",
+"Le basalte est une roche volcanique (affleurement à Galb Saadmoun)"
+],
+correct: [2, 3],
+explain: "Le granite est une roche plutonique (magmatique) entièrement cristallisée, composée de quartz, feldspaths et micas. Le basalte est une roche volcanique à texture microlitique, affleurant à Galb Saadmoun en Tunisie. La réponse A est fausse car le basalte n'est pas entièrement cristallisé (texture microlitique et non grenue)."
+},
+// Q3
+{
+q: "En Tunisie, les dépôts phosphatés sont d'âge :",
+options: [
+"Paléocène",
+"Éocène",
+"Maastrichtien",
+"Aptien"
+],
+correct: [0, 1, 2],
+explain: "Les dépôts phosphatés tunisiens s'étendent du Maastrichtien au Lutétien (Éocène). La série phosphatée principale du bassin de Gafsa-Métlaoui couvre le Maastrichtien, le Paléocène et l'Yprésien (Éocène inférieur). L'Aptien n'est pas un âge de dépôts phosphatés en Tunisie."
+},
+// Q4
+{
+q: "En Tunisie, les principaux gisements de phosphate sont localisés dans :",
+options: [
+"Le sillon tunisien",
+"Le bassin de Gafsa",
+"La plateforme saharienne",
+"Le bassin de Maknassy-Mazzouna"
+],
+correct: [1, 2],
+explain: "Les principaux gisements de phosphate tunisien se trouvent dans le bassin de Gafsa (Métlaoui, Moulares, Redeyef), qui fait partie intégrante de la plateforme saharienne. Le sillon tunisien et le bassin de Maknassy-Mazzouna ne sont pas des zones phosphatées."
+},
+// Q5
+{
+q: "Les fossiles stratigraphiques sont des espèces :",
+options: [
+"À extension limitée dans le temps",
+"À extension latérale réduite",
+"À grande extension latérale",
+"À intérêt écologique"
+],
+correct: [0, 2],
+explain: "Un bon fossile stratigraphique doit avoir une extension verticale (temporelle) limitée pour permettre une datation précise, et une grande extension latérale (géographique) pour permettre des corrélations à distance. Une extension latérale réduite (B) ou un intérêt écologique (D) ne sont pas des critères stratigraphiques."
+},
+// Q6
+{
+q: "En Tunisie, les dépôts carbonatés d'âge yprésien sont :",
+options: [
+"À faune benthique",
+"À faune pélagique",
+"Azoïques",
+"À faune mixte"
+],
+correct: [0],
+explain: "Les dépôts carbonatés yprésiens en Tunisie sont essentiellement des calcaires à nummulites et à mélobésiées, caractérisés par une faune benthique. Les nummulites sont des foraminifères benthiques caractéristiques de l'Yprésien-Lutétien."
+},
+// Q7
+{
+q: "Les sols sont les produits :",
+options: [
+"Des altérations superficielles de roches de lithologies différentes",
+"Des dépôts continentaux altérés",
+"Des diagenèses sous-marines",
+"Des roches volcaniques"
+],
+correct: [0, 1],
+explain: "Les sols résultent de l'altération superficielle (physique, chimique et biologique) de roches de différentes lithologies ET de l'altération de dépôts continentaux préexistants. La diagenèse sous-marine (C) produit des roches sédimentaires, pas des sols. Les roches volcaniques (D) ne sont qu'un substrat possible, pas une définition des sols."
+},
+// Q8
+{
+q: "L'inspiration est un phénomène dû :",
+options: [
+"À une diminution du volume pulmonaire par le rétrécissement thoracique",
+"À une augmentation du volume pulmonaire par l'expansion thoracique",
+"À une diminution de la pression pulmonaire par rapport à la pression atmosphérique",
+"À une augmentation de la pression pulmonaire par rapport à la pression atmosphérique"
+],
+correct: [1, 2],
+explain: "L'inspiration est un phénomène actif : la contraction du diaphragme et des muscles intercostaux externes provoque l'expansion thoracique → augmentation du volume pulmonaire → diminution de la pression intra-pulmonaire (pression négative par rapport à la pression atmosphérique) → l'air pénètre dans les poumons."
+},
+// Q9
+{
+q: "Le VO₂ Max (volume de dioxygène maximal) :",
+options: [
+"Correspond au maximum d'O₂ inspiré au cours d'un cycle respiratoire",
+"Correspond au maximum d'O₂ consommé par les cellules",
+"Varie en relation avec l'entraînement physique",
+"Varie avec la nature des aliments consommés"
+],
+correct: [1, 2],
+explain: "Le VO₂ max représente la quantité maximale d'oxygène que l'organisme peut consommer par unité de temps lors d'un exercice intense. Il varie notamment avec l'entraînement physique (amélioration cardiovasculaire). Ce n'est pas le volume inspiré par cycle (A), et il ne dépend pas directement des aliments (D)."
+},
+// Q10
+{
+q: "Le potentiel postsynaptique :",
+options: [
+"Le potentiel postsynaptique excitateur (PPSE) correspond à une entrée de Na⁺ dans le neurone postsynaptique",
+"Le potentiel postsynaptique excitateur (PPSE) correspond à une entrée de Cl⁻ dans le neurone postsynaptique",
+"Le potentiel postsynaptique inhibiteur (PPSI) correspond à une hyperpolarisation de la membrane postsynaptique",
+"Le potentiel postsynaptique inhibiteur (PPSI) correspond à une dépolarisation de la membrane postsynaptique"
+],
+correct: [0, 2],
+explain: "Le PPSE est une dépolarisation due à l'entrée de Na⁺, rendant le neurone plus excitable. Le PPSI est une hyperpolarisation (entrée de Cl⁻ ou sortie de K⁺), rendant le neurone moins excitable. L'entrée de Cl⁻ (B) est associée au PPSI, pas au PPSE. La dépolarisation (D) est le PPSE, pas le PPSI."
+},
+// Q11
+{
+q: "La pilule combinée est un moyen contraceptif qui :",
+options: [
+"Rend la glaire cervicale imperméable aux spermatozoïdes",
+"Élimine les spermatozoïdes",
+"Empêche l'ovule fécondé de descendre vers la muqueuse utérine",
+"Bloque l'ovulation"
+],
+correct: [0, 3],
+explain: "La pilule combinée (œstroprogestative) agit à plusieurs niveaux : (1) elle bloque l'ovulation par freinage de la sécrétion de LH et FSH (D), et (2) elle rend la glaire cervicale épaisse et imperméable aux spermatozoïdes (A) par l'action progestative. Elle n'élimine pas les spermatozoïdes (B) ni n'empêche la migration de l'ovule (C)."
+},
+// Q12
+{
+q: "La conduction de l'influx nerveux dans une fibre nerveuse est :",
+options: [
+"En relation avec l'amplitude du potentiel d'action",
+"De type saltatoire dans les fibres myélinisées",
+"D'autant plus lente quand le diamètre de la fibre est plus grand",
+"Plus lente dans les fibres myélinisées que dans les fibres amyélinisées"
+],
+correct: [1],
+explain: "Dans les fibres myélinisées, la conduction est saltatoire : le potentiel d'action « saute » d'un nœud de Ranvier à l'autre, ce qui accélère la conduction. La vitesse dépend du diamètre (plus grand = plus rapide, donc C est faux) et de la myélinisation (myélinisée = plus rapide, donc D est faux). L'amplitude du PA (A) n'affecte pas la vitesse de conduction."
+},
+// Q13
+{
+q: "La transfusion sanguine ne peut pas se faire entre :",
+options: [
+"Un donneur du groupe A et un receveur du groupe AB",
+"Un donneur du groupe AB et un receveur du groupe A",
+"Un donneur du groupe B et un receveur du groupe AB",
+"Un donneur du groupe AB et un receveur du groupe B"
+],
+correct: [1, 3],
+explain: "Le groupe AB est donneur universel en plasma mais RECEVEUR universel en globules. Un donneur AB possède les antigènes A et B. Un receveur A a des anti-B → incompatibilité (B). Un receveur B a des anti-A → incompatibilité (D). En revanche, A→AB (A) et B→AB (C) sont possibles car AB est receveur universel."
+},
+// Q14
+{
+q: "L'huile d'olive est un mélange :",
+options: [
+"D'acide palmitique et de glycérol",
+"D'oléine et de palmitine",
+"D'acide oléique et de glycérol",
+"D'acide linoléique et de stérol"
+],
+correct: [1],
+explain: "L'huile d'olive est un mélange de triglycérides, principalement l'oléine (triglycéride de l'acide oléique, ~70-80%) et la palmitine (triglycéride de l'acide palmitique, ~10-15%). Les options C et D décrivent des mélanges d'acides gras libres et de glycérol/stérol, ce qui ne correspond pas à la composition de l'huile d'olive."
+},
+// Q15
+{
+q: "À la lumière, la plante verte :",
+options: [
+"Absorbe l'oxygène et dégage le CO₂",
+"Absorbe plus de CO₂ qu'elle n'en dégage et dégage plus d'oxygène qu'elle n'en absorbe",
+"Absorbe le CO₂ et dégage l'oxygène",
+"Absorbe plus d'oxygène qu'elle n'en dégage et dégage plus de CO₂ qu'elle n'en absorbe"
+],
+correct: [1],
+explain: "À la lumière, la plante réalise simultanément la photosynthèse et la respiration. La photosynthèse domine, d'où un bilan net positif : absorption de CO₂ supérieure au dégagement, et dégagement d'O₂ supérieur à l'absorption. La réponse B est la plus précise car elle tient compte du bilan global. La réponse C est trop simpliste (pas de mention du bilan avec la respiration)."
+},
+// Q16
+{
+q: "Les hormones suivantes interviennent dans le métabolisme du glucose :",
+options: [
+"La cortisone",
+"Le glucagon",
+"L'aldostérone",
+"L'insuline"
+],
+correct: [0, 1, 3],
+explain: "La cortisone (glucocorticoïde) augmente la glycémie par néoglucogenèse. Le glucagon élève la glycémie par glycogénolyse. L'insuline abaisse la glycémie en favorisant l'entrée du glucose dans les cellules. L'aldostérone (C) est un minéralocorticoïde qui régule le métabolisme sodé, pas le glucose."
+},
+// Q17
+{
+q: "La rate est un lieu de :",
+options: [
+"Rencontre des lymphocytes B et T avec l'antigène",
+"D'acquisition de l'immunocompétence",
+"Différenciation des lymphocytes B",
+"Production des lymphocytes T"
+],
+correct: [0],
+explain: "La rate est un organe lymphoïde secondaire où les lymphocytes B et T rencontrent les antigènes véhiculés par le sang. L'immunocompétence (B) est acquise dans les organes primaires (thymus pour les T, moelle osseuse pour les B). La différenciation des B (C) se fait dans la moelle osseuse, et la production des T (D) dans le thymus."
+},
+// Q18
+{
+q: "Les virus :",
+options: [
+"Sont des procaryotes",
+"Ne se répliquent que dans une cellule vivante",
+"Possèdent la machinerie métabolique leur permettant de mener une vie indépendante",
+"Sont des pathogènes submicroscopiques composés d'un génome d'acide nucléique enfermé dans une enveloppe protéique"
+],
+correct: [1, 3],
+explain: "Les virus sont des particules submicroscopiques constituées d'un génome (ADN ou ARN) entouré d'une capside protéique (D). Ils sont obligatoirement parasites intracellulaires (B). Ce ne sont PAS des procaryotes (A) et ils n'ont AUCUNE machinerie métabolique propre (C)."
+},
+// Q19
+{
+q: "Dans une coupe de sol en zone humide, on rencontre dans l'ordre, de haut en bas, les horizons suivants :",
+options: [
+"Horizon de lessivage – Horizon d'accumulation – Roche mère",
+"Horizon d'accumulation – Horizon de lessivage – Roche mère",
+"Roche mère – Horizon de lessivage – Horizon d'accumulation",
+"Roche mère – Horizon d'accumulation – Horizon de lessivage"
+],
+correct: [0],
+explain: "En zone humide, le profil pédologique de haut en bas est : (1) Horizon A (horizon de lessivage/éluviation) où les éléments solubles et les colloïdes sont entraînés vers le bas, (2) Horizon B (horizon d'accumulation/illuviation) où se déposent les éléments lessivés, (3) Horizon C (roche mère)."
+},
+// Q20
+{
+q: "Dans la végétation naturelle tunisienne, on rencontre du Sud au Nord, des formations végétales dans l'ordre suivant :",
+options: [
+"Forêt de chêne vert – forêt à armoise et Alpha",
+"Forêt de chêne Kermès – forêt de chêne liège",
+"Steppe d'Alfa – forêt dégradée de pin d'Alep – forêt de chêne liège",
+"Steppe d'Alfa – forêt de chêne Zen – forêt de pin d'Alep"
+],
+correct: [2],
+explain: "Du Sud au Nord de la Tunisie, l'augmentation de la pluviosité détermine la succession : steppe à Alfa (Sud aride) → forêt dégradée de pin d'Alep (centre semi-aride) → forêt de chêne liège (Nord sub-humide à humide). Les options A, B et D ne respectent pas ce gradient bioclimatique nord-sud."
+},
+// Q21
+{
+q: "Pendant la photosynthèse :",
+options: [
+"L'oxygène dégagé par la plante verte provient du dioxyde de carbone absorbé par les feuilles",
+"Les radiations lumineuses absorbées par la chlorophylle sont surtout le bleu et le rouge",
+"Le carbone provient du dioxyde de carbone issu des échanges gazeux chlorophylliens",
+"Le carbone provient des sels minéraux absorbés par les racines"
+],
+correct: [1, 2],
+explain: "La chlorophylle absorbe principalement dans le bleu (~430 nm) et le rouge (~660 nm) (B). Le carbone organique provient du CO₂ atmosphérique fixé par les feuilles (C). L'oxygène dégagé provient de l'eau (réaction de Hill), PAS du CO₂ (A est faux, expérience de Ruben et Kamen avec O¹⁸). Le carbone ne vient pas des sels minéraux (D)."
+},
+// Q22
+{
+q: "La méiose permet :",
+options: [
+"La multiplication des cellules selon le principe de la conformité",
+"D'obtenir des cellules haploïdes à partir d'une cellule diploïde",
+"La fusion de deux cellules haploïdes",
+"La recombinaison génétique par des brassages intra et inter-chromosomique"
+],
+correct: [1, 3],
+explain: "La méiose réduit le nombre de chromosomes de 2n à n (B) et assure la diversité génétique par brassage interchromosomique (ségrégation indépendante) et intrachromosomique (crossing-over) (D). La conformité cellulaire (A) est le propre de la mitose. La fusion de cellules haploïdes (C) est la fécondation."
+},
+// Q23
+{
+q: "Les cellules procaryotes :",
+options: [
+"Sont dépourvues de noyau",
+"Ont une reproduction sexuée",
+"Ne sont pas compartimentées",
+"Sont apparues les dernières sur la terre"
+],
+correct: [0, 2],
+explain: "Les procaryotes (bactéries, archées) sont dépourvus de noyau vrai (A) et ne possèdent pas d'organites membranaires mitochondries, réticulum, etc. donc ne sont pas compartimentées (C). Leur reproduction est essentiellement asexuée (B faux). Ils sont apparus les PREMIERS sur Terre, il y a ~3,5 milliards d'années (D faux)."
+},
+// Q24
+{
+q: "Les rétrovirus :",
+options: [
+"Sont des virus eucaryotes pourvus d'un génome ADN",
+"Ont un ARN qui se réplique dans la cellule en passant d'abord par une copie ADN (transcription inverse)",
+"L'ADN proviral s'incorpore à l'ADN du chromosome de l'hôte et est transcrit en ARN génomique et en ARNm pour les protéines virales",
+"N'ont pas d'enveloppe"
+],
+correct: [1, 2],
+explain: "Les rétrovirus (ex: VIH) ont un génome ARN qui est rétrotranscrit en ADN par la transcriptase inverse (B). Cet ADN proviral s'intègre au génome de l'hôte puis est transcrit (C). Ils possèdent un génome ARN (pas ADN, donc A faux). Ils ONT une enveloppe (D faux)."
+},
+// Q25
+{
+q: "Les chromosomes :",
+options: [
+"Chez les eucaryotes, sont des molécules d'ADN bicaténaire associées à des protéines",
+"Sont constitués d'un nombre constant de gènes chez toutes les espèces",
+"Deviennent visibles au microscope à cause de la condensation de la chromatine en une structure compacte",
+"Leur nombre reste inchangé après la méiose"
+],
+correct: [0, 2],
+explain: "Chez les eucaryotes, les chromosomes sont constitués d'ADN double brin associé à des protéines histones (A). Ils deviennent visibles lors de la prophase mitotique par condensation de la chromatine (C). Le nombre de gènes varie entre espèces (B faux). Après méiose, le nombre de chromosomes est divisé par 2 (D faux)."
+},
+// Q26
+{
+q: "Les deux chromatides sœurs :",
+options: [
+"Ne se séparent pas au moment de l'anaphase mitotique",
+"Se séparent au moment de l'anaphase de la division réductionnelle d'une méiose",
+"Sont deux molécules d'ADN identiques unies au niveau du centrosome",
+"Naissent de la réplication d'une molécule d'ADN à la phase S du cycle"
+],
+correct: [3],
+explain: "Les chromatides sœurs sont produites par la réplication de l'ADN en phase S (D). Elles se séparent à l'anaphase mitotique (A faux) et à l'anaphase II (équationnelle) de la méiose, PAS à l'anaphase I réductionnelle (B faux). Elles sont unies au centromère, pas au centrosome (C faux)."
+},
+// Q27
+{
+q: "L'ARN messager (ARNm) :",
+options: [
+"Dicte l'ordre des acides aminés lors de la synthèse protéique",
+"Se forme par transcription d'un fragment d'ADN par l'ADN polymérase II et, chez les virus à ARN, par transcription de l'ARN viral",
+"Subit une maturation seulement chez les procaryotes, qui donnera un ARN messager fonctionnel",
+"N'est pas transporté dans le cytoplasme"
+],
+correct: [0],
+explain: "L'ARNm porte l'information génétique qui détermine l'ordre des acides aminés dans la protéine (A). Il est synthétisé par l'ARN polymérase (pas ADN polymérase) II (B faux). La maturation (épissage, coiffe, poly-A) se fait chez les EUCARYOTES, pas les procaryotes (C faux). L'ARNm EST transporté vers le cytoplasme (D faux)."
+},
+// Q28
+{
+q: "Le chloroplaste est un organite cytoplasmique :",
+options: [
+"Présent chez les cellules végétales et animales",
+"Siège de la photosynthèse",
+"Ne contient pas d'ADN",
+"Limité par deux membranes"
+],
+correct: [1, 3],
+explain: "Le chloroplaste est le siège de la photosynthèse (B). Il est limité par une double membrane (D). Il possède son propre ADN circulaire (C faux). Il n'est présent que dans les cellules végétales et certains protistes, pas dans les cellules animales (A faux)."
+},
+// Q29
+{
+q: "Chez Xenopus, l'embryogenèse se fait selon l'ordre chronologique suivant :",
+options: [
+"Clivage du zygote → stade gastrula → stade blastula",
+"Stade blastula → clivage du zygote → stade gastrula",
+"Clivage du zygote → stade blastula → stade gastrula",
+"Stade gastrula → clivage du zygote → stade blastula"
+],
+correct: [2],
+explain: "Chez Xenopus (et les amphibiens en général), l'embryogenèse suit l'ordre : (1) Clivage du zygote → segmentation en blastomères, (2) Blastula → cavité blastocoelienne, (3) Gastrula → invagination et mise en place des feuillets embryonnaires."
+},
+// Q30
+{
+q: "Les sols :",
+options: [
+"Sont constitués fondamentalement de calcaire, d'argile, de sable et d'humus",
+"Ont une texture déterminée par le mode d'assemblage des granules",
+"Ont une structure définie par la proportion des différentes classes granulométriques",
+"Doivent être conservés et améliorés par l'Homme"
+],
+correct: [0, 3],
+explain: "Les sols sont composés de calcaire, argile, sable et humus (A). Ils doivent être préservés (D). La texture est définie par la PROPORTION des classes granulométriques (C décrit la texture, pas la structure). La structure est déterminée par le MODE D'ASSEMBLAGE (B décrit la structure, pas la texture). Les réponses B et C inversent texture et structure."
+},
+// Q31
+{
+q: "La transfusion sanguine ne peut pas s'effectuer entre :",
+options: [
+"Un donneur du groupe AB et un receveur du groupe A",
+"Un donneur du groupe A et un receveur du groupe AB",
+"Un donneur du groupe AB et un receveur du groupe B",
+"Un donneur du groupe B et un receveur du groupe AB"
+],
+correct: [0, 2],
+explain: "Le groupe AB possède les antigènes A et B. Un receveur A a des anti-B → incompatibilité avec donneur AB (A). Un receveur B a des anti-A → incompatibilité avec donneur AB (C). En revanche, A→AB (B) et B→AB (D) sont compatibles car AB est receveur universel (pas d'anticorps anti-A ni anti-B)."
+},
+// Q32
+{
+q: "En allant de la dorsale médio-atlantique vers le continent africain, on constate :",
+options: [
+"Une diminution de l'épaisseur des sédiments",
+"Une augmentation de l'âge des sédiments",
+"Une alternance d'inversions magnétiques",
+"Une diminution de l'âge de la croûte océanique"
+],
+correct: [1, 2],
+explain: "En s'éloignant de la dorsale : l'âge des sédiments augmente (les plus anciens sont les plus éloignés) (B). On observe des bandes d'anomalies magnétiques symétriques de part et d'autre (C). L'épaisseur des sédiments AUGMENTE (A faux) et l'âge de la croûte océanique AUGMENTE aussi (D faux)."
+},
+// Q33
+{
+q: "Chez Sordaria, le croisement de deux souches aux spores blanches donne une descendance composée de (120 type 1, 60 type 2, 120 type 3). Les asques ainsi obtenus sont appelés :",
+options: [
+"Ditypes parentaux (type 2), tétratypes (type 1) et ditypes recombinés (type 3)",
+"Ditypes parentaux (type 3), tétratypes (type 2) et ditypes recombinés (type 1)",
+"Ditypes parentaux (type 1), tétratypes (type 2) et ditypes recombinés (type 3)",
+"Ditypes parentaux (type 2), tétratypes (type 3) et ditypes recombinés (type 1)"
+],
+correct: [2],
+explain: "Les asques sont classés en 3 types : ditypes parentaux (PD, type 1 = 120) où les spores conservent les arrangements parentaux, tétratypes (T, type 2 = 60) résultant d'un crossing-over simple, et ditypes recombinés (RD, type 3 = 120). PD ≈ RD indique que les deux gènes sont indépendants."
+},
+// Q34
+{
+q: "Chez Sordaria (suite du croisement Q33). La couleur des spores est déterminée par :",
+options: [
+"Deux gènes liés distants de 30 centimorgans",
+"Deux gènes liés distants de 20 centimorgans",
+"Un gène situé à 20 centimorgans de son centromère",
+"Deux gènes indépendants aux effets complémentaires"
+],
+correct: [3],
+explain: "Les deux souches parentales sont toutes deux à spores blanches, ce qui implique deux gènes (mutations complémentaires). Les ditypes parentaux (120) ≈ ditypes recombinés (120) prouvent que les deux gènes sont indépendants (sur des chromosomes différents). Les deux gènes ont des effets complémentaires : la couleur foncée nécessite la présence des allèles dominants des deux gènes."
+},
+// Q35
+{
+q: "Chez Sordaria (suite du croisement Q33). Un asque de type 2 peut être obtenu suite à une méiose :",
+options: [
+"Sans crossing-over en prophase de la division réductionnelle",
+"Avec un seul crossing-over en prophase de la division réductionnelle",
+"Avec 2 crossing-overs en prophase de la division réductionnelle",
+"Suite à une mutation en prophase de la division réductionnelle"
+],
+correct: [1],
+explain: "Le type 2 correspond au tétratype, qui résulte d'un crossing-over unique entre les deux gènes (ou entre un gène et son centromère) lors de la prophase de la méiose I (division réductionnelle). Sans crossing-over (A), on obtient un ditype parental. Avec 2 crossing-overs (C), on obtient soit un PD soit un RD selon la configuration. La mutation (D) n'est pas le mécanisme impliqué."
+},
+// Q36
+{
+q: "Chez une espèce végétale diploïde, le croisement de deux lignées B (fleurs blanches) et R (fleurs rouges) donne une F₁ aux fleurs rouges. Ce résultat montre que :",
+options: [
+"La couleur des fleurs est certainement contrôlée par un seul gène avec dominance absolue",
+"La couleur des fleurs est certainement contrôlée par deux gènes indépendants",
+"L'allèle responsable de la synthèse du pigment rouge est dominant",
+"L'allèle responsable de la synthèse du pigment rouge est récessif"
+],
+correct: [2],
+explain: "La F₁ étant rouge, l'allèle rouge est dominant sur l'allèle blanc (C). On ne peut PAS conclure qu'il s'agit d'un seul gène (A) : il pourrait s'agir de deux gènes avec épistasie. De même, on ne peut pas affirmer que ce sont deux gènes indépendants (B) à partir du seul résultat F₁."
+},
+// Q37
+{
+q: "Chez la drosophile, le croisement de femelles mutantes (yeux blancs) par des mâles sauvages (yeux rouges) donne une F₁ composée de mâles aux yeux blancs et de femelles aux yeux rouges. Ce résultat montre que le gène est :",
+options: [
+"Autosomal, avec dominance absolue",
+"Lié au sexe, avec dominance absolue",
+"Autosomal, sans dominance",
+"Lié au sexe, sans dominance"
+],
+correct: [1],
+explain: "Le croisement femelles blanches (XʷXʷ) × mâles rouges (X⁺Y) donne : femelles XʷX⁺ (rouges, car + dominant) et mâles XʷY (blancs, hémitzigotes). La différence de phénotype entre les sexes en F₁, et le fait que les fils héritent du phénotype maternel, sont caractéristiques d'une hérédité liée au sexe avec dominance absolue de l'allèle sauvage (+)."
+},
+// Q38
+{
+q: "Chez la drosophile (gènes A/a autosomal et B/b lié au sexe). Le croisement de deux souches homozygotes femelles [a, b] × mâles [A, B] donne une F₁ sauvage. Croisées entre elles, ces mouches F₁ donnent à la F₂ :",
+options: [
+"3/8 femelles [A,B], 1/8 femelles [a,B], 3/16 mâles [A,B], 3/16 mâles [A,b], 1/16 mâles [a,B] et 1/16 mâles [a,b]",
+"2/8 femelles [A,B], 2/8 femelles [a,B], 3/16 mâles [A,B], 3/16 mâles [A,b], 1/16 mâles [a,B] et 1/16 mâles [a,b]",
+"3/8 femelles [A,B], 1/8 femelles [a,B], 1/8 mâles [A,B], 1/8 mâles [A,b], 1/8 mâles [a,B] et 1/8 mâles [a,b]",
+"1/4 femelles [A,B], 1/4 femelles [a,B], 1/8 mâles [A,B], 1/8 mâles [A,b], 1/8 mâles [a,B] et 1/8 mâles [a,b]"
+],
+correct: [0],
+explain: "Le croisement est aa XᴮXᴮ × AA XᵇY, donnant F₁ : ♀ Aa XᴮXᵇ et ♂ Aa XᴮY (tous sauvages). F₁×F₁ : les femelles reçoivent Xᴮ du père → toutes [B] (3/8 [A,B] et 1/8 [a,B]). Les mâles reçoivent Y du père → 3/16 [A,B], 3/16 [A,b], 1/16 [a,B], 1/16 [a,b]. Soit 6/16 femelles + 8/16 mâles = 14/16... Total = 3/8+1/8+3/16+3/16+1/16+1/16 = 1."
+},
+// Q39
+{
+q: "Chez l'Homme, on considère un gène autosomal à 4 allèles. Dans ce cas, le nombre de génotypes possibles est :",
+options: [
+"3 homozygotes et 7 hétérozygotes",
+"4 homozygotes et 6 hétérozygotes",
+"6 homozygotes et 4 hétérozygotes",
+"2 homozygotes et 8 hétérozygotes"
+],
+correct: [1],
+explain: "Avec 4 allèles (A₁, A₂, A₃, A₄) : Homozygotes = C(4,1) = 4 (A₁A₁, A₂A₂, A₃A₃, A₄A₄). Hétérozygotes = C(4,2) = 6 (A₁A₂, A₁A₃, A₁A₄, A₂A₃, A₂A₄, A₃A₄). Total = 10 génotypes possibles."
+},
+// Q40
+{
+q: "L'autofécondation d'un hybride H de Maïs donne 450 grains rouges et 350 grains blancs. Ces résultats montrent que les deux gènes intervenant :",
+options: [
+"Sont liés avec une distance de 10 centimorgans",
+"Sont indépendants avec dominance absolue, aux effets complémentaires",
+"Sont indépendants avec dominance absolue, sans épistasie",
+"Sont indépendants sans dominance"
+],
+correct: [1],
+explain: "Le ratio 450:350 ≈ 9:7 (800 grains). Ce ratio 9:7 est caractéristique de deux gènes indépendants avec dominance et épistasie complémentaire (les deux allèles dominants doivent être présents simultanément pour le phénotype rouge). Sans épistasie (C) on aurait 9:3:3:1. La liaison génique (A) donnerait des ratios différents. Sans dominance (D) donnerait 1:3:3:1."
+},
+// Q41
+{
+q: "L'autofécondation d'un hybride H de Maïs donne 450 grains rouges et 350 grains blancs. Ces résultats montrent que le génotype de l'hybride H est :",
+options: [
+"Hétérozygote pour deux gènes liés",
+"Hétérozygote pour un seul gène (homozygote pour l'autre gène)",
+"Homozygote pour deux gènes indépendants aux effets complémentaires",
+"Hétérozygote pour deux gènes indépendants aux effets complémentaires"
+],
+correct: [3],
+explain: "Le ratio 9:7 implique un croisement dihybride AaBb × AaBb, avec épistasie complémentaire (A_B_ = rouge, le reste = blanc). L'hybride H est donc hétérozygote pour les DEUX gènes indépendants (AaBb). Un seul gène hétérozygote (B) donnerait 3:1. L'homozygosité (C) ne permettrait pas la ségrégation observée."
+},
+// Q42
+{
+q: "L'autofécondation d'un hybride H de Maïs donne 450 grains rouges et 350 grains blancs. Ces résultats montrent que les génotypes des deux parents de l'hybride H :",
+options: [
+"Peuvent être homozygotes simples mutants [a] × [b]",
+"Peuvent être homozygotes, l'un sauvage et l'autre double mutant [A,B] × [a,b]",
+"Sont obligatoirement homozygotes, l'un sauvage et l'autre double mutant [A,B] × [a,b]",
+"Sont obligatoirement homozygotes simples mutants [a] × [b]"
+],
+correct: [0, 1],
+explain: "H = AaBb peut être obtenu de DEUX manières : (1) AAbb × aaBB (simples mutants, A) → H est recombiné, ou (2) AABB × aabb (sauvage × double mutant, B) → H est aussi AaBb. Les deux sont POSSIBLES mais aucune n'est OBLIGATOIRE (C et D faux car « obligatoirement » est trop restrictif)."
+},
+// Q43
+{
+q: "Dans la géologie tunisienne :",
+options: [
+"Les principales phases orogéniques se sont produites au jurassique et au crétacé",
+"Les principales phases orogéniques se sont produites au pliocène-pléistocène et au post-oligocène",
+"Le flysch numidien est d'âge jurassique",
+"Le flysch numidien est d'âge oligocène"
+],
+correct: [1, 3],
+explain: "En Tunisie, les principales phases orogéniques (tectogenèse atlasique) sont post-oligocène (Miocène) et pliocène-pléistocène (Villafranchien), liées à la convergence Afrique-Europe (B). Le flysch numidien est d'âge oligocène à Burdigalien inférieur (D), et non jurassique (C). Les phases jurassique-crétacé (A) correspondent à la Téthys, pas à l'orogenèse atlasique."
+},
+// Q44
+{
+q: "Dans le groupe des feldspaths, l'orthose se distingue des plagioclases par :",
+options: [
+"Un poids spécifique plus élevé",
+"Un angle de clivage inférieur à 90°",
+"Une teneur élevée en potassium",
+"Une dureté plus faible"
+],
+correct: [2],
+explain: "L'orthose est un feldspath potassique (K-feldspath, KAlSi₃O₈), riche en potassium, ce qui la distingue des plagioclases (série albite-anorthite, Na-Ca). Le clivage de l'orthose est proche de 90° (alors que les plagioclases ont un clivage ≈ 86°). Les poids spécifiques et duretés sont similaires."
+},
+// Q45
+{
+q: "Les minéraux :",
+options: [
+"Les minéraux les plus importants dans la croûte terrestre sont les phosphates",
+"Les minéraux les plus importants dans la croûte terrestre sont les silicates",
+"La calcite est un minéral qui cristallise dans le système cubique",
+"La calcite est un minéral qui cristallise dans le système rhomboédrique"
+],
+correct: [1, 3],
+explain: "Les silicates représentent ~90% de la croûte terrestre (B). La calcite (CaCO₃) cristallise dans le système trigonal/rhomboédrique (D), avec ses clivages caractéristiques à 74°55'. Ce n'est pas un phosphate (A) et ne cristallise pas dans le système cubique (C)."
+},
+// Q46
+{
+q: "Les fossiles :",
+options: [
+"Les nummulites sont des fossiles caractéristiques du permien",
+"Les nummulites sont des fossiles caractéristiques de l'éocène",
+"Les calcaires à globigérines sont d'âge éocène",
+"Les calcaires à globigérines sont d'âge miocène"
+],
+correct: [1, 3],
+explain: "Les nummulites sont des foraminifères benthiques caractéristiques de l'Éocène (B), très abondants dans les calcaires yprésiens-lutétiens. Les calcaires à globigérines (foraminifères pélagiques) sont d'âge miocène (D) en Tunisie. Le permien (A) et l'éocène (C) ne correspondent pas."
+},
+// Q47
+{
+q: "Un granite porphyroïde est formé de :",
+options: [
+"Deux familles de cristaux, les deux profondes",
+"Deux familles de cristaux, les deux superficielles",
+"Deux familles de cristaux, l'une profonde et l'autre superficielle",
+"De mégacristaux noyés dans une matrice grenue"
+],
+correct: [2, 3],
+explain: "Le granite porphyroïde présente une texture à deux cristallisations : de grands cristaux (mégacristaux/phénocristaux) formés en profondeur (lent refroidissement) et une matrice grenue plus fine formée à un niveau plus superficiel (C et D). C'est un refroidissement en deux étapes qui donne cette texture caractéristique."
+},
+// Q48
+{
+q: "Une diorite quartzique et une granodiorite (comme celle de la Galite) désignent deux roches différentes, car :",
+options: [
+"Elles comportent des ferro-magnésiens très différents",
+"Elles comportent des plagioclases très différents",
+"La diorite quartzique est pauvre en alcalins alors que la granodiorite est un granitoïde calco-alcalin",
+"Ont des teneurs en quartz très différentes"
+],
+correct: [2],
+explain: "La diorite quartzique est pauvre en feldspaths alcalins (pas ou peu d'orthose), tandis que la granodiorite est un granitoïde calco-alcalin contenant du quartz (20-60%) et des feldspaths alcalins. La différence principale est géochimique : les granodiorites sont calco-alcalines alors que les diorites quartziques sont plus pauvres en alcalins."
+},
+// Q49
+{
+q: "Un bon fossile, outre sa représentativité statistique :",
+options: [
+"Est géographiquement uniformément dispersé et son extension dans le temps limitée",
+"Est géographiquement inégalement dispersé et son extension dans le temps illimitée",
+"Est géographiquement uniformément dispersé et son extension dans le temps illimitée",
+"Est géographiquement inégalement dispersé et son extension dans le temps limitée"
+],
+correct: [0],
+explain: "Un bon fossile stratigraphique doit : (1) Avoir une large répartition géographique (dispersion uniforme) pour les corrélations à distance, et (2) Une extension temporelle limitée (durée de vie courte) pour une datation précise. Les critères B, C et D ne remplissent pas ces deux conditions simultanément."
+},
+// Q50
+{
+q: "Un bon fossile stratigraphique doit avoir été conservé en très bon état. La fossilisation maximale nécessite :",
+options: [
+"Un milieu chaud et sec",
+"Un milieu aqueux (marin ou continental) non turbulent et anoxique",
+"Un milieu chaud et humide",
+"Un milieu froid et sec"
+],
+correct: [1],
+explain: "La fossilisation optimale requiert un milieu aqueux (marin ou lacustre) calme (non turbulent, pour éviter la destruction des restes) et anoxique (sans oxygène, pour empêcher la décomposition par les bactéries aérobies et les saprophages). Les milieux chauds et secs (A), chauds et humides (C), ou froids et secs (D) ne favorisent pas une bonne fossilisation."
+}
+];
+
+// ============ APP STATE ============
+let mode = ''; // 'training' or 'exam'
+let currentQ = 0;
+let userAnswers = Array(50).fill(null).map(() => []);
+let verified = Array(50).fill(false);
+let examSubmitted = false;
+let timerInterval = null;
+let timeLeft = 3600; // 60 min in seconds
+
+// ============ FUNCTIONS ============
+function startTraining() {
+mode = 'training';
+document.getElementById('homeScreen').classList.add('hidden');
+document.getElementById('quizScreen').classList.remove('hidden');
+document.getElementById('modeLabel').innerHTML = '<span class="text-blue-400">📚 Mode Entraînement</span>';
+document.getElementById('timerDisplay').classList.add('hidden');
+renderQuestion();
+}
+
+function startExam() {
+mode = 'exam';
+document.getElementById('homeScreen').classList.add('hidden');
+document.getElementById('quizScreen').classList.remove('hidden');
+document.getElementById('modeLabel').innerHTML = '<span class="text-emerald-400">🏆 Mode Concours</span>';
+document.getElementById('timerDisplay').classList.remove('hidden');
+startTimer();
+renderQuestion();
+}
+
+function startTimer() {
+updateTimerDisplay();
+timerInterval = setInterval(() => {
+timeLeft--;
+updateTimerDisplay();
+if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+}, 1000);
+}
+
+function updateTimerDisplay() {
+const m = Math.floor(timeLeft / 60);
+const s = timeLeft % 60;
+const el = document.getElementById('timerDisplay');
+el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+if (timeLeft <= 300) { el.classList.add('timer-warning'); } else { el.classList.remove('timer-warning'); }
+}
+
+function renderQuestion() {
+const q = questions[currentQ];
+const answered = userAnswers[currentQ].length;
+const totalAnswered = userAnswers.filter(a => a.length > 0).length;
+
+document.getElementById('qCounter').textContent = `Question ${currentQ+1} / 50`;
+document.getElementById('progressFill').style.width = `${((currentQ+1)/50)*100}%`;
+document.getElementById('answeredCount').textContent = `${totalAnswered}/50 répondues`;
+
+// Dots
+renderDots();
+
+// Question
+const letters = ['A','B','C','D'];
+const isVerified = verified[currentQ];
+const isExamDone = mode === 'exam' && examSubmitted;
+
+let html = `<div class="fade-in">
+<div class="card-glass rounded-2xl p-6 mb-4">
+<div class="flex items-start gap-3 mb-1">
+<span class="text-xs font-700 bg-blue-600/30 text-blue-300 px-2 py-1 rounded-lg shrink-0">Q${currentQ+1}</span>
+${q.correct.length > 1 ? '<span class="text-xs bg-amber-600/30 text-amber-300 px-2 py-1 rounded-lg">Plusieurs réponses</span>' : '<span class="text-xs bg-emerald-600/30 text-emerald-300 px-2 py-1 rounded-lg">Une seule réponse</span>'}
+</div>
+<p class="text-lg font-500 mt-3 leading-relaxed">${q.q}</p>
+</div>
+<div class="space-y-3">`;
+
+for (let i = 0; i < q.options.length; i++) {
+let cls = 'option-btn card-glass rounded-xl p-4 cursor-pointer border-2 border-transparent';
+let extra = '';
+const isSelected = userAnswers[currentQ].includes(i);
+
+if (isVerified || isExamDone) {
+cls += ' locked';
+const isCorrect = q.correct.includes(i);
+if (isSelected && isCorrect) { cls += ' correct'; extra = ' ✓'; }
+else if (isSelected && !isCorrect) { cls += ' wrong'; extra = ' ✗'; }
+else if (!isSelected && isCorrect) { cls += ' missed'; extra = ' (bonne réponse)'; }
+} else {
+if (isSelected) cls += ' selected';
+}
+
+html += `<div class="${cls}" onclick="toggleOption(${i})">
+<div class="flex items-start gap-3">
+<span class="text-sm font-700 shrink-0 w-7 h-7 rounded-full border-2 ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'border-slate-500 text-slate-400'} flex items-center justify-center">${letters[i]}</span>
+<span class="text-sm leading-relaxed">${q.options[i]}${extra}</span>
+</div>
+</div>`;
+}
+
+if (isVerified || isExamDone) {
+html += `</div>
+<div class="mt-6 card-glass rounded-2xl p-5 border-l-4 border-blue-500 fade-in">
+<h4 class="font-700 text-blue-300 mb-2">💡 Explication</h4>
+<p class="text-sm text-slate-300 leading-relaxed">${q.explain}</p>
+</div>`;
+}
+
+html += `</div>`;
+document.getElementById('questionArea').innerHTML = html;
+
+// Action buttons
+let actionHtml = '';
+if (mode === 'training' && !isVerified) {
+actionHtml = `<button onclick="verifyAnswer()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 transition-colors text-sm font-500 ${userAnswers[currentQ].length === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${userAnswers[currentQ].length === 0 ? 'disabled' : ''}>✓ Vérifier</button>`;
+} else if (mode === 'training' && isVerified) {
+actionHtml = `<span class="text-emerald-400 text-sm">✓ Vérifié</span>`;
+}
+if (mode === 'exam' && !examSubmitted && currentQ === 49) {
+actionHtml = `<button onclick="submitExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 transition-colors text-sm font-500">🏆 Soumettre</button>`;
+}
+document.getElementById('actionBtns').innerHTML = actionHtml;
+
+// Prev/Next
+document.getElementById('prevBtn').disabled = currentQ === 0;
+document.getElementById('prevBtn').classList.toggle('opacity-50', currentQ === 0);
+document.getElementById('nextBtn').disabled = currentQ === 49;
+document.getElementById('nextBtn').classList.toggle('opacity-50', currentQ === 49);
+}
+
+function renderDots() {
+let dotsHtml = '';
+for (let i = 0; i < 50; i++) {
+let cls = 'dot bg-slate-700 text-slate-400';
+if (verified[i] || (mode === 'exam' && examSubmitted)) {
+const q = questions[i];
+const isFullyCorrect = userAnswers[i].length === q.correct.length && userAnswers[i].every(a => q.correct.includes(a));
+cls = isFullyCorrect ? 'dot correct-dot' : (userAnswers[i].length > 0 ? 'dot wrong-dot' : 'dot bg-slate-700 text-slate-400');
+} else if (userAnswers[i].length > 0) {
+cls = 'dot answered';
+}
+if (i === currentQ) cls += ' ring-2 ring-white ring-offset-2 ring-offset-slate-900';
+dotsHtml += `<div class="${cls}" onclick="goToQuestion(${i})" title="Q${i+1}">${i+1}</div>`;
+}
+document.getElementById('dotsContainer').innerHTML = dotsHtml;
+}
+
+function toggleOption(idx) {
+if (verified[currentQ] || (mode === 'exam' && examSubmitted)) return;
+const arr = userAnswers[currentQ];
+const pos = arr.indexOf(idx);
+if (pos === -1) arr.push(idx); else arr.splice(pos, 1);
+renderQuestion();
+}
+
+function verifyAnswer() {
+if (userAnswers[currentQ].length === 0) return;
+verified[currentQ] = true;
+renderQuestion();
+}
+
+function nextQuestion() { if (currentQ < 49) { currentQ++; renderQuestion(); window.scrollTo({top:0,behavior:'smooth'}); } }
+function prevQuestion() { if (currentQ > 0) { currentQ--; renderQuestion(); window.scrollTo({top:0,behavior:'smooth'}); } }
+function goToQuestion(i) { currentQ = i; renderQuestion(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function goHome() {
+if (timerInterval) clearInterval(timerInterval);
+mode = ''; currentQ = 0;
+userAnswers = Array(50).fill(null).map(() => []);
+verified = Array(50).fill(false);
+examSubmitted = false; timeLeft = 3600;
+document.getElementById('quizScreen').classList.add('hidden');
+document.getElementById('resultsScreen').classList.add('hidden');
+document.getElementById('homeScreen').classList.remove('hidden');
+}
+
+function submitExam() {
+if (!confirm('Êtes-vous sûr de vouloir soumettre vos réponses ? Cette action est irréversible.')) return;
+if (timerInterval) clearInterval(timerInterval);
+examSubmitted = true;
+showResults();
+}
+
+function showResults() {
+document.getElementById('quizScreen').classList.add('hidden');
+document.getElementById('resultsScreen').classList.remove('hidden');
+
+let correctCount = 0;
+let wrongCount = 0;
+let unanswered = 0;
+
+for (let i = 0; i < 50; i++) {
+const q = questions[i];
+if (userAnswers[i].length === 0) { unanswered++; }
+else if (userAnswers[i].length === q.correct.length && userAnswers[i].every(a => q.correct.includes(a))) { correctCount++; }
+else { wrongCount++; }
+}
+
+const pct = Math.round((correctCount / 50) * 100);
+const timeUsed = 3600 - timeLeft;
+const minUsed = Math.floor(timeUsed / 60);
+const secUsed = timeUsed % 60;
+
+let mention = '', mentionColor = '';
+if (pct >= 80) { mention = 'Excellent ! 🎉'; mentionColor = 'text-emerald-400'; }
+else if (pct >= 60) { mention = 'Bon travail 👍'; mentionColor = 'text-blue-400'; }
+else if (pct >= 40) { mention = 'Peut mieux faire 💪'; mentionColor = 'text-yellow-400'; }
+else { mention = 'À revoir 📖'; mentionColor = 'text-red-400'; }
+
+const circleColor = pct >= 80 ? '#22c55e' : pct >= 60 ? '#3b82f6' : pct >= 40 ? '#eab308' : '#ef4444';
+
+let html = `<div class="fade-in text-center mb-10">
+<div class="text-5xl mb-4">🏆</div>
+<h2 class="text-3xl font-800 mb-2">Résultats — CAPES SVT 2008</h2>
+<p class="text-slate-400">${mode === 'exam' ? 'Mode Concours' : 'Mode Entraînement'}${mode === 'exam' ? ` — Temps utilisé : ${minUsed}min ${secUsed}s` : ''}</p>
+</div>
+
+<div class="flex flex-col items-center mb-10 fade-in">
+<div class="score-circle" style="border: 6px solid ${circleColor};">
+<span class="text-4xl font-800" style="color:${circleColor}">${correctCount}/50</span>
+<span class="text-lg font-600" style="color:${circleColor}">${pct}%</span>
+</div>
+<p class="text-xl font-700 ${mentionColor} mt-4">${mention}</p>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+<div class="card-glass rounded-xl p-4 text-center">
+<div class="text-2xl font-800 text-emerald-400">${correctCount}</div>
+<div class="text-xs text-slate-400">Correctes</div>
+</div>
+<div class="card-glass rounded-xl p-4 text-center">
+<div class="text-2xl font-800 text-red-400">${wrongCount}</div>
+<div class="text-xs text-slate-400">Incorrectes</div>
+</div>
+<div class="card-glass rounded-xl p-4 text-center">
+<div class="text-2xl font-800 text-slate-500">${unanswered}</div>
+<div class="text-xs text-slate-400">Sans réponse</div>
+</div>
+<div class="card-glass rounded-xl p-4 text-center">
+<div class="text-2xl font-800 text-blue-400">${50-correctCount}</div>
+<div class="text-xs text-slate-400">À revoir</div>
+</div>
+</div>
+
+<div class="flex gap-4 justify-center mb-10">
+<button onclick="goHome()" class="px-6 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors font-500">🏠 Accueil</button>
+<button onclick="reviewAll()" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 transition-colors font-500">📋 Correction détaillée</button>
+</div>`;
+
+// Detailed correction
+html += `<div class="space-y-4">`;
+const letters = ['A','B','C','D'];
+for (let i = 0; i < 50; i++) {
+const q = questions[i];
+const ua = userAnswers[i];
+const isCorrect = ua.length === q.correct.length && ua.every(a => q.correct.includes(a));
+const borderClass = ua.length === 0 ? 'border-slate-600' : (isCorrect ? 'border-emerald-500' : 'border-red-500');
+const icon = ua.length === 0 ? '⚪' : (isCorrect ? '✅' : '❌');
+
+html += `<div class="card-glass rounded-xl p-5 border-l-4 ${borderClass}">
+<div class="flex items-start gap-3 mb-2">
+<span class="text-lg">${icon}</span>
+<div>
+<span class="text-xs font-700 text-slate-500">Q${i+1}</span>
+<p class="font-500 text-sm">${q.q}</p>
+</div>
+</div>
+<div class="ml-8 space-y-1 mt-2">`;
+
+for (let j = 0; j < q.options.length; j++) {
+let prefix = '';
+if (q.correct.includes(j)) prefix += ' ✓';
+if (ua.includes(j) && !q.correct.includes(j)) prefix += ' ✗ (votre choix)';
+else if (ua.includes(j) && q.correct.includes(j)) prefix += ' (votre choix)';
+
+const optColor = q.correct.includes(j) ? 'text-emerald-300' : (ua.includes(j) ? 'text-red-300 line-through' : 'text-slate-400');
+html += `<p class="text-xs ${optColor}">${letters[j]}. ${q.options[j]}${prefix}</p>`;
+}
+
+html += `<div class="mt-2 p-3 bg-slate-800/50 rounded-lg">
+<p class="text-xs text-slate-300"><span class="font-600 text-blue-300">💡</span> ${q.explain}</p>
+</div>
+</div>
+</div>`;
+}
+
+html += `</div>
+<div class="text-center py-8">
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="px-6 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 transition-colors font-500">↑ Haut de page</button>
+</div>`;
+
+document.getElementById('resultsContent').innerHTML = html;
+}
+
+function reviewAll() {
+examSubmitted = true;
+document.getElementById('resultsScreen').classList.add('hidden');
+document.getElementById('quizScreen').classList.remove('hidden');
+currentQ = 0;
+renderQuestion();
+}
+</script>
+</body>
+</html>
